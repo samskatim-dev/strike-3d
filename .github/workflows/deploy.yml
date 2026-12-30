@@ -27,10 +27,11 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Build the city map layouts (checks overlaps + spawns)
+      - name: Build the map layouts (checks overlaps + spawns)
         run: |
           node scripts/generate-beirut.cjs
           node scripts/generate-arabic-maps.cjs
+          node scripts/generate-cs-maps.cjs
 
       - name: Type-check and build (static game-sites build, no studio, no online server needed)
         run: npm run build:game-sites
@@ -59,6 +60,13 @@ jobs:
           CHROME_PATH: /usr/bin/google-chrome
         run: node tools/smoke-arabic.mjs
 
+      - name: Smoke tests for the Counter-Strike mode (bomb defusal, shop, Dust II, Mirage)
+        env:
+          BASE_URL: http://127.0.0.1:8124/
+          RND_ROOT: ${{ github.workspace }}
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node tools/smoke-cs.mjs
+
       - name: Server request log - list every 404
         if: always()
         run: |
@@ -85,6 +93,7 @@ jobs:
           for i in 1 2 3; do
             git add smoke_report.json tests_shots public/assets/maps/previews public/assets/maps/*.layout.json package-lock.json || true
             [ -f smoke_arabic_report.json ] && git add smoke_arabic_report.json || true
+            [ -f smoke_cs_report.json ] && git add smoke_cs_report.json || true
             git diff --cached --quiet || git commit -m "strike: smoke report + screenshots + previews + layouts [skip ci]"
             if git pull --rebase --autostash -X theirs origin main; then
               git push origin main && break
