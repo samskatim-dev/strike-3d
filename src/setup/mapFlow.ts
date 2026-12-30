@@ -63,7 +63,7 @@ export function describeMatch(mapId: string, mode: GameMode, conditions?: Condit
   return { title: MAPS.find(({ id }) => id === mapId)?.name ?? mapId, detail: names.join(', '), picture: mapPicture(mapId) }
 }
 
-/** The session asked for in the address, with `?tdm=<bots>`, `?defend=<bots>` or `?battleground=<bots>`; otherwise training on
+/** The session asked for in the address, with `?tdm=<bots>`, `?cs=<bots>`, `?defend=<bots>` or `?battleground=<bots>`; otherwise training on
  *  a map made for it, and free roam on any other.
  *  `&weather=` takes an id from `weather/conditions.ts`, or `random`. */
 export function getRequestedSession(params: URLSearchParams): SessionConfig {
@@ -71,6 +71,14 @@ export function getRequestedSession(params: URLSearchParams): SessionConfig {
   const conditions = (params.get('weather') ?? undefined) as ConditionsChoice | undefined
   const tdm = params.get('tdm')
   if (tdm) return { mode: 'tdm', bots: bots(tdm, 12, 4), roundsToWin: 2, conditions }
+  const cs = params.get('cs')
+  if (cs) {
+    const alliesRaw = params.get('allies')
+    const allies = alliesRaw === null ? 4 : Math.max(0, Math.min(4, Number(alliesRaw) || 0))
+    const freezeRaw = Number(params.get('csFreeze'))
+    const freeze = freezeRaw > 0 ? Math.min(60, freezeRaw) : undefined
+    return { mode: 'cs', bots: bots(cs, 10, 5), allies, freeze, conditions }
+  }
   const defend = params.get('defend')
   if (defend) return { mode: 'defend', bots: bots(defend, 12, 4), waves: bots(params.get('waves') ?? '', 5, 3), conditions }
   const battleground = params.get('battleground')

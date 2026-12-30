@@ -51,14 +51,19 @@ export class WeaponShooter {
     // Apply spread (reduced ×0.2 while ADS — much tighter cone).
     const adsFactor = camera.adsFactor
     const spreadMul = (1 - adsFactor * 0.8) * (camera.scoped ? SCOPES[camera.scoped].spread : 1) * (isProne ? PRONE_SPREAD : 1)
-    if (stats.spread > 0) {
-      const effective = camera.scoped && stats.scopedSpread !== undefined ? stats.scopedSpread : stats.spread * spreadMul
-      const ang = Math.random() * Math.PI * 2
-      const r = Math.random() * effective
-      _dir.x += Math.cos(ang) * r
-      _dir.y += Math.sin(ang) * r
-      _dir.normalize()
+    const baseX = _dir.x, baseY = _dir.y, baseZ = _dir.z
+    const aim = () => {
+      _dir.set(baseX, baseY, baseZ)
+      if (stats.spread > 0) {
+        const effective = camera.scoped && stats.scopedSpread !== undefined ? stats.scopedSpread : stats.spread * spreadMul
+        const ang = Math.random() * Math.PI * 2
+        const r = Math.random() * effective
+        _dir.x += Math.cos(ang) * r
+        _dir.y += Math.sin(ang) * r
+        _dir.normalize()
+      }
     }
+    aim()
 
     if (stats.isLauncher) {
       this.weapons.getMuzzleWorld(_muzzle)
@@ -69,7 +74,12 @@ export class WeaponShooter {
     }
 
     this.weapons.getMuzzleWorld(_muzzle)
-    this.fireFrom(_origin, _dir, _muzzle, stats, playerBody)
+    // Shotguns send several pellets, each with its own cone.
+    const pellets = Math.max(1, stats.pellets ?? 1)
+    for (let i = 0; i < pellets; i++) {
+      if (i > 0) aim()
+      this.fireFrom(_origin, _dir, _muzzle, stats, playerBody)
+    }
 
     // The shell stays in until the bolt is pulled back.
     if (!stats.bolt) this.throwShell(_dir)

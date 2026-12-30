@@ -13,7 +13,7 @@ const CAPACITY = 100
 const ROUND_SIZE: Record<AmmoKind, number> = { rifle: 1 / 3, pistol: 1 / 5, rocket: 10 }
 const MEDKIT_SIZE = 8
 const SCOPE_SIZE: Record<ScopeId, number> = { x2: 3, x3: 4, x4: 5, x8: 8 }
-const THROWABLE_SIZE: Record<ThrowableId, number> = { grenade: 6, smoke: 5 }
+const THROWABLE_SIZE: Record<ThrowableId, number> = { grenade: 6, smoke: 5, flash: 3, molotov: 5 }
 /** Rifles and launchers that someone can carry. */
 const MAX_BIG_GUNS = 2
 

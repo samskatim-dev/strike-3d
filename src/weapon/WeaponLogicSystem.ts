@@ -16,16 +16,35 @@ import { MOVE_SPEED_THRESHOLD, RUN_SPEED_THRESHOLD } from '../character/locomoti
 /** Seconds the gun stays up after the last shot, so bursts don't lower it. */
 const FIRE_POSE_TIME = 0.3
 
+const RIFLE_RELOAD: Array<[number, SoundName]> = [[0.18, 'rifleMagOut'], [0.55, 'rifleMagIn'], [0.82, 'rifleBolt']]
+const PISTOL_RELOAD: Array<[number, SoundName]> = [[0.18, 'pistolMagOut'], [0.5, 'pistolMagIn'], [0.8, 'pistolSlide']]
+
 /** When each reload sound plays, as a fraction of the reload. */
 const RELOAD_SOUNDS: Record<WeaponId, Array<[number, SoundName]>> = {
-  ak47: [[0.18, 'rifleMagOut'], [0.55, 'rifleMagIn'], [0.82, 'rifleBolt']],
-  pistol: [[0.18, 'pistolMagOut'], [0.5, 'pistolMagIn'], [0.8, 'pistolSlide']],
+  ak47: RIFLE_RELOAD,
+  pistol: PISTOL_RELOAD,
   knife: [],
-  vx9: [[0.18, 'rifleMagOut'], [0.55, 'rifleMagIn'], [0.82, 'rifleBolt']],
+  vx9: RIFLE_RELOAD,
   launcher: [[0.3, 'rifleMagIn'], [0.85, 'rifleBolt']],
-  sniper: [[0.18, 'rifleMagOut'], [0.55, 'rifleMagIn'], [0.82, 'rifleBolt']],
+  sniper: RIFLE_RELOAD,
+  m4a4: RIFLE_RELOAD,
+  sg553: RIFLE_RELOAD,
+  aug: RIFLE_RELOAD,
+  awp: RIFLE_RELOAD,
+  ssg08: RIFLE_RELOAD,
+  deagle: PISTOL_RELOAD,
+  usp: PISTOL_RELOAD,
+  glock: PISTOL_RELOAD,
+  mp5: RIFLE_RELOAD,
+  p90: RIFLE_RELOAD,
+  nova: RIFLE_RELOAD,
+  m249: RIFLE_RELOAD,
 }
-const DRAW_SOUNDS: Record<WeaponId, SoundName> = { ak47: 'rifleBolt', pistol: 'pistolSlide', knife: 'rustle', vx9: 'rifleBolt', launcher: 'rustle', sniper: 'rifleBolt' }
+const DRAW_SOUNDS: Record<WeaponId, SoundName> = {
+  ak47: 'rifleBolt', pistol: 'pistolSlide', knife: 'rustle', vx9: 'rifleBolt', launcher: 'rustle', sniper: 'rifleBolt',
+  m4a4: 'rifleBolt', sg553: 'rifleBolt', aug: 'rifleBolt', awp: 'rifleBolt', ssg08: 'rifleBolt',
+  deagle: 'pistolSlide', usp: 'pistolSlide', glock: 'pistolSlide', mp5: 'rifleBolt', p90: 'rifleBolt', nova: 'rifleBolt', m249: 'rifleBolt',
+}
 /** Lying down steadies the gun: what is left of the recoil. */
 const PRONE_RECOIL = 0.6
 /** Seconds between clicks when holding the trigger on an empty gun. */
@@ -74,13 +93,13 @@ export class WeaponLogicSystem {
   reserve: Reserve = fullReserve()
   readonly scopes = new ScopeKit()
   /** Grenades that the player carries. */
-  throwables: Record<ThrowableId, number> = { grenade: 0, smoke: 0 }
+  throwables: Record<ThrowableId, number> = { grenade: 0, smoke: 0, flash: 0, molotov: 0 }
   /** How the arms are held for a throw; the gun is put away meanwhile. */
   throwPose: string | null = null
   /** What the player carries. */
   owned = new Set<WeaponId>(ALL_WEAPONS)
-  /** Which main gun is in which place, so that it keeps its key when another is dropped. */
-  private places: Array<MainGun | null> = [...MAIN_GUNS]
+  /** Which gun is in which place, so that it keeps its key when another is dropped. */
+  private places: Array<WeaponId | null> = [...MAIN_GUNS]
   /** Set from the debug menu. */
   private hasAllGuns = false
   private timeSinceShot = 1e9
@@ -129,7 +148,7 @@ export class WeaponLogicSystem {
     for (const id of this.hasAllGuns ? new Set([...guns, ...MAIN_GUNS]) : guns) this.own(id)
     this.loaded = fullMags()
     this.reserve = fullReserve(this.owned)
-    this.throwables = { grenade: THROWABLES_PER_LIFE, smoke: THROWABLES_PER_LIFE }
+    this.throwables = { grenade: THROWABLES_PER_LIFE, smoke: THROWABLES_PER_LIFE, flash: 0, molotov: 0 }
     this.scopes.fill()
     this.state = 'Idle'
     this.timer = 0
@@ -162,7 +181,31 @@ export class WeaponLogicSystem {
 
   private own(id: WeaponId) {
     this.owned.add(id)
-    if (isMainGun(id) && !this.places.includes(id)) this.places[this.places.indexOf(null)] = id
+    if (id === 'pistol' || id === 'knife') return
+    if (this.places.includes(id)) return
+    const free = this.places.indexOf(null)
+    if (free >= 0) this.places[free] = id
+    else {
+      const main = this.places.findIndex((other) => other !== null && isMainGun(other) && !isMainGun(id))
+      this.places[main >= 0 ? main : 0] = id
+    }
+  }
+
+  /** Counter-Strike style loadout: this primary (or none), this pistol, the knife, and these grenades. */
+  csLoadout(primary: WeaponId | null, secondary: WeaponId, grenades: Partial<Record<ThrowableId, number>> = {}) {
+    this.places = MAIN_KEYS.map(() => null)
+    this.owned = new Set<WeaponId>(['knife', secondary])
+    if (primary) this.owned.add(primary)
+    this.loaded = fullMags()
+    this.reserve = fullReserve(this.owned)
+    this.throwables = { grenade: 0, smoke: 0, flash: 0, molotov: 0, ...grenades }
+    this.scopes.fill()
+    this.state = 'Idle'
+    this.timer = 0
+    this.strikeTimer = null
+    this.boltTimer = null
+    this.character.animator.releaseArms()
+    this.draw(primary ?? secondary)
   }
 
   /** What the player carries, in the order of the keys that draw it. */
@@ -175,8 +218,8 @@ export class WeaponLogicSystem {
 
   /** Fill the bag with rounds and grenades; what is in the guns stays. */
   restock() {
-    this.reserve = fullReserve()
-    this.throwables = { grenade: THROWABLES_PER_LIFE, smoke: THROWABLES_PER_LIFE }
+    this.reserve = fullReserve(this.owned)
+    this.throwables = { grenade: THROWABLES_PER_LIFE, smoke: THROWABLES_PER_LIFE, flash: 0, molotov: 0 }
   }
 
   /** Take away everything but the knife and these guns with the rounds in them, and draw the best one. */
@@ -188,7 +231,7 @@ export class WeaponLogicSystem {
       this.loaded[id] = guns[id] ?? 0
     }
     this.reserve = { rifle: 0, pistol: 0, rocket: 0, ...reserve }
-    this.throwables = { grenade: 0, smoke: 0 }
+    this.throwables = { grenade: 0, smoke: 0, flash: 0, molotov: 0 }
     this.scopes.clear()
     this.requestSwitch(this.best)
     if (this.hasAllGuns) this.takeAllGuns()
@@ -419,8 +462,8 @@ export class WeaponLogicSystem {
     const shooting = this.timeSinceShot < FIRE_POSE_TIME
 
     if (this.current === 'knife') return 'knife_hold'
-    if (this.isProne && !shooting) return this.current === 'pistol' ? 'pistol_idle' : 'aim_idle'
-    if (this.current === 'pistol') {
+    if (this.isProne && !shooting) return this.stats.stance === 'pistol' ? 'pistol_idle' : 'aim_idle'
+    if (this.stats.stance === 'pistol') {
       // The pistol movement clips already aim, except the crouched ones, which
       // are made for a rifle. Shooting needs the steadier standing hold.
       const crouchWalking = moving && this.character.locomotion.startsWith('crouch')

@@ -47,10 +47,23 @@ const FITS: Record<WeaponId, readonly ScopeId[]> = {
   knife: [],
   launcher: [],
   sniper: ALL_SCOPES,
+  m4a4: ALL_SCOPES,
+  sg553: ALL_SCOPES,
+  aug: ALL_SCOPES,
+  awp: ALL_SCOPES,
+  ssg08: ALL_SCOPES,
+  deagle: ['x2'],
+  usp: ['x2'],
+  glock: ['x2'],
+  mp5: ALL_SCOPES,
+  p90: ALL_SCOPES,
+  nova: ['x2'],
+  m249: ['x2', 'x3', 'x4'],
 }
 
 /** The scope a gun is made for. It goes on by itself when both are there. */
-const MADE_FOR: Partial<Record<WeaponId, ScopeId>> = { sniper: 'x8' }
+const MADE_FOR: Partial<Record<WeaponId, ScopeId>> = { sniper: 'x8', awp: 'x8', ssg08: 'x8', sg553: 'x4', aug: 'x4' }
+const MADE_FOR_GUNS = Object.keys(MADE_FOR) as WeaponId[]
 
 export const scopeFits = (scope: ScopeId, weapon: WeaponId) => FITS[weapon].includes(scope)
 export const takesScopes = (weapon: WeaponId) => FITS[weapon].length > 0
@@ -119,14 +132,14 @@ export class ScopeKit {
   fill() {
     const used = [...this.fitted.values()]
     for (const scope of ALL_SCOPES) this.loose[scope] = Math.max(0, FULL_SET - used.filter((other) => other === scope).length)
-    this.fitOwn('sniper')
+    for (const weapon of MADE_FOR_GUNS) this.fitOwn(weapon)
   }
 
   /** One of each kind that isn't there at all. */
   addMissing() {
     const used = [...this.fitted.values()]
     for (const scope of ALL_SCOPES) if (!this.loose[scope] && !used.includes(scope)) this.add(scope)
-    this.fitOwn('sniper')
+    for (const weapon of MADE_FOR_GUNS) this.fitOwn(weapon)
   }
 
   clear() {

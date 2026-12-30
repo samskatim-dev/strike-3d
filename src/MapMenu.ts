@@ -250,6 +250,7 @@ export class MapMenu {
         }),
         guns,
       ],
+      cs: [],
       battleground: [
         stepper('Opponents', {
           get: () => String(this.opponents),
@@ -369,6 +370,7 @@ export class MapMenu {
     const { conditions } = this
     if (this.mode === 'tdm') return { conditions, mode: 'tdm', bots: this.bots, roundsToWin: this.rounds }
     if (this.mode === 'defend') return { conditions, mode: 'defend', bots: this.bots, waves: this.waves }
+    if (this.mode === 'cs') return { conditions, mode: 'cs' }
     if (this.mode === 'battleground') return { conditions, mode: 'battleground', bots: this.opponents }
     return { conditions, mode: this.mode }
   }

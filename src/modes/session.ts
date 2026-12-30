@@ -5,8 +5,9 @@ import type { BattlegroundConfig, BattlegroundState } from './BattlegroundMatch'
 import type { TdmConfig, TdmState } from './TdmMatch'
 import type { DefendConfig } from './DefendMatch'
 import type { TrainingState } from './Training'
+import type { CsConfig } from './CsMatch'
 
-export type GameMode = 'roam' | 'tdm' | 'battleground' | 'training' | 'defend'
+export type GameMode = 'roam' | 'tdm' | 'battleground' | 'training' | 'defend' | 'cs'
 
 /** What to play, as picked in the menu. */
 export type SessionConfig = { conditions?: ConditionsChoice } & (
@@ -16,6 +17,7 @@ export type SessionConfig = { conditions?: ConditionsChoice } & (
   | { mode: 'online' }
   | ({ mode: 'tdm' } & TdmConfig)
   | ({ mode: 'defend' } & DefendConfig)
+  | ({ mode: 'cs' } & CsConfig)
   | ({ mode: 'battleground' } & BattlegroundConfig)
 )
 

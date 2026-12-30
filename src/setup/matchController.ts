@@ -11,6 +11,7 @@ import { BattlegroundMatch } from '../modes/BattlegroundMatch'
 import type { Match, SessionConfig } from '../modes/session'
 import { TdmMatch } from '../modes/TdmMatch'
 import { DefendMatch } from '../modes/DefendMatch'
+import { CsMatch } from '../modes/CsMatch'
 import { Training } from '../modes/Training'
 import type { WeaponLogicSystem } from '../weapon/WeaponLogicSystem'
 
@@ -27,6 +28,12 @@ export interface MatchControllerDeps {
   getPlayerSpawn: () => Vector3
   enemyEvents: EnemyEvents
   getViewpoint: () => Vector3
+  /** Counter-Strike mode: the use key (E) is held. */
+  isUseHeld: () => boolean
+  /** A flashbang went off in the Counter-Strike mode. */
+  onCsFlash?: (power: number) => void
+  /** The bomb exploded in the Counter-Strike mode. */
+  onCsExplode?: (at: Vector3) => void
   /** The middle of the car the player drives. */
   getCar: () => Vector3 | null
   /** A round or match began, or was won or lost. */
@@ -44,6 +51,7 @@ export function createMatchController(deps: MatchControllerDeps) {
     if (config.mode === 'training') match = createTraining()
     else if (config.mode === 'tdm') match = createTdm(config)
     else if (config.mode === 'defend') match = createDefend(config)
+    else if (config.mode === 'cs') match = createCs(config)
     else match = createBattleground(config)
   }
 
@@ -112,6 +120,21 @@ export function createMatchController(deps: MatchControllerDeps) {
     defend.onPhaseChange = (phase, playerWon) => deps.onPhaseChange(phase === 'active', playerWon)
     defend.onMatchOver = finish
     return defend
+  }
+
+  function createCs(config: Extract<SessionConfig, { mode: 'cs' }>) {
+    const { physics, scene, player, damage, logic, enemyEvents } = deps
+    const cs = new CsMatch(
+      {
+        physics, scene, pool: deps.enemyPool, player, damage, logic, enemyEvents,
+        getNav: deps.getNav, getPlayerSpawn: deps.getPlayerSpawn, getViewpoint: deps.getViewpoint,
+        layout: deps.getLayout(), isUseHeld: deps.isUseHeld, onFlash: deps.onCsFlash, onExplode: deps.onCsExplode,
+      },
+      config,
+    )
+    cs.onPhaseChange = (phase, playerWon) => deps.onPhaseChange(phase === 'active', playerWon)
+    cs.onMatchOver = finish
+    return cs
   }
 
   function endMatch() {

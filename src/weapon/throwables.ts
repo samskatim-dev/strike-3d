@@ -1,6 +1,6 @@
 import { CapsuleGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry, type BufferGeometry, type Object3D } from 'three'
 
-export type ThrowableId = 'grenade' | 'smoke'
+export type ThrowableId = 'grenade' | 'smoke' | 'flash' | 'molotov'
 
 export interface Throwable {
   name: string
@@ -14,6 +14,10 @@ export interface Throwable {
 export const THROWABLES: Record<ThrowableId, Throwable> = {
   grenade: { name: 'Grenade', key: 'KeyG', fuse: 3.2, heldFuse: 5 },
   smoke: { name: 'Smoke', key: 'KeyX', fuse: 1.8 },
+  // Counter-Strike style utility: flashbang pops 1.6 s after the throw, a molotov
+  // bursts when it lands and burns for 7 s (see docs/CS-STUDY.md).
+  flash: { name: 'Flashbang', key: 'Digit5', fuse: 1.6 },
+  molotov: { name: 'Molotov', key: 'Digit6', fuse: 2.0 },
 }
 export const ALL_THROWABLES = Object.keys(THROWABLES) as ThrowableId[]
 
@@ -38,6 +42,9 @@ const shapes = {
   can: new CylinderGeometry(0.029, 0.029, 0.104, 18),
   stripe: new CylinderGeometry(0.0294, 0.0294, 0.02, 18),
   knob: new SphereGeometry(0.009, 8, 6),
+  bottle: new CylinderGeometry(0.032, 0.036, 0.16, 14),
+  neckBottle: new CylinderGeometry(0.012, 0.026, 0.06, 12),
+  rag: new CylinderGeometry(0.011, 0.016, 0.05, 8),
 }
 
 type Part = [shape: BufferGeometry, material: MeshStandardMaterial, x: number, y: number, z: number, tilt?: number]
@@ -49,6 +56,13 @@ const PARTS: Record<ThrowableId, Part[]> = {
   smoke: [
     [shapes.can, grey, 0, 0, 0], [shapes.stripe, band, 0, 0.018, 0],
     [shapes.neck, steel, 0, 0.06, 0], [shapes.lever, steel, 0.029, 0.04, 0, 0.12], [shapes.pin, steel, -0.017, 0.066, 0], [shapes.knob, steel, 0, 0.07, 0],
+  ],
+  flash: [
+    [shapes.can, steel, 0, 0, 0], [shapes.stripe, yellow, 0, 0.02, 0], [shapes.stripe, yellow, 0, -0.02, 0],
+    [shapes.neck, steel, 0, 0.06, 0], [shapes.lever, steel, 0.029, 0.04, 0, 0.12], [shapes.pin, steel, -0.017, 0.066, 0], [shapes.knob, steel, 0, 0.07, 0],
+  ],
+  molotov: [
+    [shapes.bottle, green, 0, 0, 0], [shapes.neckBottle, green, 0, 0.11, 0], [shapes.rag, band, 0, 0.16, 0],
   ],
 }
 

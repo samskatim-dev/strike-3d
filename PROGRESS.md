@@ -72,6 +72,38 @@ On push to main (or workflow_dispatch): npm install → `node scripts/generate-b
 5. SwiftShader runs the fixed simulation step slowly (dt capped at 0.05 per frame): waiting for
    `phase === 'active'` can take minutes; smoke checks should not depend on it.
 
+## Counter-Strike mode (2026-12-30)
+
+- **Mode `cs` ("Bomb defusal")** — `src/modes/CsMatch.ts`, rules in `src/modes/csRules.ts`
+  (kept three.js-free so they can be tested alone), shop data in `src/weapon/csWeapons.ts`.
+  MR15: 30 rounds, sides swap after 15, first to 16, T attacks first (5 v 5: player + 4 allies
+  vs 5 bots; `?cs=<bots>&allies=<0-4>&csFreeze=<s>` override for tests). 15 s freeze/buy,
+  115 s round, 3.2 s plant (hold E on A or B), 40 s C4, 10 s defuse or 5 s with a kit ($400).
+  CS2 economy: $800 start each half, $16k cap, win $3,250 / $3,500 (bomb), loss bonus
+  $1,400 + $500 a loss capped $3,400 with the half starting one loss in (pistol loss $1,900),
+  plant/defuse +$300, T side +$600 when planted but defused, kill awards per weapon.
+  Flashbang white-out, molotov fire (7 s), bots plant/defuse, CT bots run for the bomb.
+- **12 CS2 guns + utility**: `WeaponData.ts` gained `m4a4, sg553, aug, awp, ssg08, deagle, usp,
+  glock, mp5, p90, nova (9 pellets), m249` sharing the existing GLB models; `throwables.ts`
+  gained `flash` (Digit5) and `molotov` (Digit6). `scopes.ts`, `WeaponLogicSystem.ts`
+  (reload/draw sounds, `csLoadout`), `WeaponShooter.ts` (pellets), `icons.ts`,
+  `TouchControls.ts`, `Loot.ts`, `Backpack.ts` updated for them.
+- **HUD / shop** — `src/ui/csHud.ts`: score, round, clock, C4 timer, money, side,
+  plant/defuse prompt + bar, flashbang white-out, buy menu (B in freeze time + first 20 s).
+- **Two CS maps** — `scripts/generate-cs-maps.cjs` builds `dust2` and `mirage` into
+  `public/assets/maps/*.layout.json` (real Kenney model bounds, overlap + spawn checks):
+  T spawns south, CT north, sites A (east) and B (west), lanes named after the CS originals
+  (Dust II: Long A, Catwalk, Mid Doors, Tunnels, B Doors; Mirage: A Ramp, Connector,
+  Apartments). `customMaps.json` lists both with mode `cs`; previews `dust2.webp` / `mirage.webp`.
+- **Arabic** — `src/i18n-ar-extra.ts` translated the CS strings, shop items, round results and
+  HUD patterns (`Round N — Buy time`, `Bomb planted at A`, `Hold E to plant at A`, …).
+- **Study** — `docs/CS-STUDY.md`: weapon table, economy, timers, Dust II and Mirage layouts,
+  each with its sources. Note: CS2 Competitive/Premier is MR12 (first to 13); this mode keeps
+  MR15 (first to 16) as the project asked — economy and timers are CS2's.
+- **CI** — `deploy.yml` runs `node scripts/generate-cs-maps.cjs` before the build and
+  `node tools/smoke-cs.mjs` after the other smokes (Dust II boot + shop + round win + plant,
+  Mirage load, previews). Report `smoke_cs_report.json`, shots `13_cs_dust2*`, `15_cs_mirage`.
+
 ## Next
 
 - More Arabic coverage where screens are still English (about/credits panel body, pause sub-lines).

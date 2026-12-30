@@ -22,6 +22,8 @@ export const ITEM_NAMES: Record<ItemKind, string> = {
   vest: 'vest',
   grenade: 'grenade',
   smoke: 'smoke grenade',
+  flash: 'flashbang',
+  molotov: 'molotov',
   x2: SCOPES.x2.name,
   x3: SCOPES.x3.name,
   x4: SCOPES.x4.name,

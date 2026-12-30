@@ -78,6 +78,8 @@ import { RoomClient } from './net/RoomClient'
 import { createBackgroundTimer } from './net/backgroundTimer'
 import type { SessionConfig } from './modes/session'
 import { Training } from './modes/Training'
+import { CsMatch } from './modes/CsMatch'
+import { CsHud, CsBuyMenu } from './ui/csHud'
 import { Garage } from './vehicle/Garage'
 import type { Vehicle } from './vehicle/Vehicle'
 import { DEFAULT_CONDITIONS, pickConditions } from './weather/conditions'
@@ -256,6 +258,13 @@ async function main() {
         explosions.trigger(at, by)
         return
       }
+      const cs = getCs()
+      if ((id === 'flash' || id === 'molotov') && cs && cs.onGrenadeEnd(id, at, by)) return
+      if (id === 'flash') return
+      if (id === 'molotov') {
+        explosions.trigger(at, by)
+        return
+      }
       smoke.start(at)
       audio.play('smoke', { position: at })
     },
@@ -343,6 +352,11 @@ async function main() {
     throwing.cancel()
   }
   const hud = new HUD(renderer.hudCtx, renderer.hudCanvas)
+  const csHud = new CsHud(() => openCsBuy())
+  const csBuy = new CsBuyMenu(
+    (id) => { const cs = getCs(); if (cs && cs.buy(id)) audio.play('rustle', { volume: 2 }) },
+    () => closeCsBuy(),
+  )
   const weather = new Weather(scene, physics, audio)
   // The build leaves this out, whatever the .env file says.
   let debugMenu: DebugMenu | null = null
@@ -414,12 +428,40 @@ async function main() {
     if (goOn) void input.capture()
   }
 
+  function openCsBuy() {
+    const cs = getCs()
+    if (!cs || !cs.state.cs.canBuy || !player.alive) return
+    csBuy.open()
+    input.keepsKeys = true
+    input.letGo()
+  }
+
+  function closeCsBuy(goOn = true) {
+    if (!csBuy.isOpen()) return
+    csBuy.close()
+    input.keepsKeys = false
+    if (goOn) void input.capture()
+  }
+
   function updateBag() {
     const canUse = player.alive && !garage.driving
     if (input.wasPressed('KeyB')) {
-      if (bagScreen.isOpen()) closeBag()
+      if (csBuy.isOpen()) closeCsBuy()
+      else if (bagScreen.isOpen()) closeBag()
+      else if (getCs()) {
+        if (input.engaged && getCs()!.state.cs.canBuy) openCsBuy()
+      }
       else if (input.engaged && canPickGuns()) openBag(gunScreen)
       else if (input.engaged && canUse) openBag()
+    }
+    if (csBuy.isOpen()) {
+      const cs = getCs()
+      const st = cs?.state.cs
+      if (!cs || !st || !st.canBuy || !player.alive) closeCsBuy(false)
+      else csBuy.refresh({
+        money: st.money, side: st.side, canBuy: st.canBuy, items: cs.market(),
+        owned: { primary: st.loadout.primary, secondary: st.loadout.secondary, kit: st.kit },
+      })
     }
     if (bagScreen.isOpen() && !canUse) closeBag()
     if (gunScreen.isOpen()) {
@@ -499,10 +541,17 @@ async function main() {
     physics, scene, player, enemyPool, damage, enemyEvents, logic, getViewpoint,
     getCar: () => garage.driving?.position ?? null,
     getNav: () => nav, getLayout: () => layout, getPlayArea: () => playAreaOf(currentMapId), getPlayerSpawn,
+    isUseHeld: () => input.isDown('KeyE'),
+    onCsFlash: (power) => csHud.bang(power),
+    onCsExplode: (at) => { explosions.trigger(at, player); cam.shake(0.5) },
     onPickUp,
     onPhaseChange,
     onMatchOver: () => openMenu(),
   })
+  const getCs = () => {
+    const match = getMatch()
+    return match instanceof CsMatch ? match : null
+  }
   const getOnline = () => {
     const match = getMatch()
     return match instanceof OnlineMatch ? match : null
@@ -521,6 +570,7 @@ async function main() {
       audio.play(headshot ? 'headshot' : 'hitMarker')
       if (killed) audio.play('kill')
       if (killed) kills++
+      if (killed && source === player && target.team === 'red') getCs()?.onPlayerKill()
     }
     if (killed) {
       spectator.noteKill(target, source)
@@ -560,7 +610,7 @@ async function main() {
   }
   player.onRespawn = () => {
     death = null
-    logic.resupply(hasPickedGuns() ? pickedGuns() : undefined)
+    if (!getCs()) logic.resupply(hasPickedGuns() ? pickedGuns() : undefined)
     showPlayer(true)
     character.revive()
     cam.endDeathView()
@@ -683,6 +733,7 @@ async function main() {
   function endSession() {
     spectator.reset()
     closeBag(false)
+    closeCsBuy(false)
     weather.silence()
     garage.clear()
     endMatch()
@@ -718,7 +769,7 @@ async function main() {
       pauseMenu.close()
     }
     // The debug panels need the mouse while the game keeps running.
-    else if (!bagScreen.isOpen() && !gunScreen.isOpen() && !mapMenu.isOpen() && !(import.meta.env.DEV && isDebug()) && !debugMenu?.isOpen()) pauseMenu.open(getOnline() !== null)
+    else if (!bagScreen.isOpen() && !gunScreen.isOpen() && !csBuy.isOpen() && !mapMenu.isOpen() && !(import.meta.env.DEV && isDebug()) && !debugMenu?.isOpen()) pauseMenu.open(getOnline() !== null)
   }
 
   const touch = isTouch ? new TouchControls(input, itemPictures) : null
@@ -936,6 +987,8 @@ async function main() {
     if (fpsTimer >= 0.5) { fps = Math.round(frames / fpsTimer); frames = 0; fpsTimer = 0 }
     if (death) death.time += dt
     const match = getMatch()?.state ?? null
+    const cs = getCs()
+    csHud.update(cs ? cs.state.cs : null, dt)
     const online = getOnline()
     updateCountdownSound(input.engaged || online ? match : null)
     hud.mapBox = touch?.mapBox ?? null

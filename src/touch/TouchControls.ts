@@ -22,7 +22,7 @@ const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft']
 
 const KIT = [...ALL_THROWABLES, 'knife'] as const
 type KitId = (typeof KIT)[number]
-const KIT_NAMES: Record<KitId, string> = { grenade: THROWABLES.grenade.name, smoke: THROWABLES.smoke.name, knife: 'Knife' }
+const KIT_NAMES: Record<KitId, string> = { grenade: THROWABLES.grenade.name, smoke: THROWABLES.smoke.name, flash: THROWABLES.flash.name, molotov: THROWABLES.molotov.name, knife: 'Knife' }
 const MAP_PLACE = BUTTONS.foot.find(({ id }) => id === 'map')!.place
 
 type Finger = { button: ButtonKind | null; x: number; y: number; isStick: boolean }

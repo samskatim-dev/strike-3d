@@ -30,6 +30,17 @@ import { noteDownload } from '../setup/downloads'
 
 const loader = new GLTFLoader()
 const templates = new Map<WeaponId, Promise<Object3D>>()
+/** One download per GLB file: several CS-style guns share the same model (see WeaponData). */
+const rawFiles = new Map<string, Promise<Object3D>>()
+
+function loadRaw(url: string): Promise<Object3D> {
+  let file = rawFiles.get(url)
+  if (!file) {
+    file = loader.loadAsync(url, noteDownload(url)).then((gltf) => gltf.scene)
+    rawFiles.set(url, file)
+  }
+  return file
+}
 
 const _handScale = new Vector3()
 const _grip = new Vector3()
@@ -67,7 +78,7 @@ async function loadTemplate(id: WeaponId): Promise<Object3D> {
   const { modelUrl, name, mount } = WEAPONS[id]
   let raw: Object3D
   try {
-    raw = (await loader.loadAsync(modelUrl, noteDownload(modelUrl))).scene
+    raw = (await loadRaw(modelUrl)).clone(true)
   } catch (error) {
     console.warn(`[weapon] could not load ${modelUrl}, using a placeholder`, error)
     raw = buildPlaceholderWeapon(id)

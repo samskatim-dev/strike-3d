@@ -100,6 +100,21 @@ export interface RaceTrack {
   parked?: ParkedVehicle[]
 }
 
+/** A bomb site (Counter-Strike style): where the bomb can be planted, in metres. */
+export interface CsSite {
+  x: number
+  z: number
+  /** Radius of the site (m). */
+  r: number
+}
+
+/** Bomb-defusal layout: the two sites and the spawns of both sides. */
+export interface CsLayout {
+  sites: { A: CsSite; B: CsSite }
+  tSpawns: Array<[x: number, z: number]>
+  ctSpawns: Array<[x: number, z: number]>
+}
+
 /** Full layout definition for a single map. */
 export interface MapLayout {
   version: number
@@ -116,4 +131,6 @@ export interface MapLayout {
   props?: PropSpawn[]
   /** Cloth, ropes and other soft things. */
   soft?: SoftSpawn[]
+  /** Bomb sites + side spawns, for the Counter-Strike mode. */
+  cs?: CsLayout
 }
