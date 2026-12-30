@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-30T03:59:01.211Z",
+  "when": "2026-12-30T04:05:03.201Z",
   "ok": true,
   "tests": {
     "menu_ar": {
@@ -71,7 +71,7 @@
     },
     "beirut_preview": {
       "ok": true,
-      "bytes": 93256
+      "bytes": 92520
     },
     "phone_menu": {
       "ok": true,
@@ -79,10 +79,10 @@
       "title": {
         "x": 16,
         "y": 62.359375,
-        "width": 259.65625,
+        "width": 215.59375,
         "height": 39.890625,
         "top": 62.359375,
-        "right": 275.65625,
+        "right": 231.59375,
         "bottom": 102.25,
         "left": 16
       },

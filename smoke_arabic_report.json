@@ -1,9 +1,9 @@
 {
-  "when": "2026-12-30T04:00:26.414Z",
+  "when": "2026-12-30T04:07:02.216Z",
   "ok": false,
   "tests": {
     "menu_cities_ar": {
-      "ok": false,
+      "ok": true,
       "maps": [
         {
           "id": "shootRange",
@@ -39,30 +39,34 @@
         },
         {
           "id": "damascus",
-          "text": "Damascus"
+          "text": "دمشق"
         },
         {
           "id": "amman",
-          "text": "Amman"
+          "text": "عمّان"
         },
         {
           "id": "cairo",
-          "text": "Cairo"
+          "text": "القاهرة"
         },
         {
           "id": "riyadh",
-          "text": "Riyadh"
+          "text": "الرياض"
         },
         {
           "id": "casablanca",
-          "text": "Casablanca"
+          "text": "الدار البيضاء"
         }
       ],
-      "logo": null,
-      "tagline": "",
+      "logo": {
+        "w": 150,
+        "h": 150
+      },
+      "tagline": "ساحة المعركة العربية",
       "modes": [
         "تجوال حرقاتل حرّاس الخريطة. ترجع بعد ما تموت.",
         "معركة الفرقإنت ضد فرقة بوتات. حياة واحدة بكل جولة.",
+        "دافعاحمي النقطة بينما موجات البوتات تحاول تحتلّها.",
         "ساحة المعركةدوّر على أسلحة وكن آخر واحد حيّ.",
         "التدريبجرّب كل سلاح على الأهداف. ما حد يردّ عليك."
       ]
@@ -73,44 +77,51 @@
     },
     "city_damascus": {
       "ok": true,
-      "bytes": 81616,
+      "bytes": 81086,
       "mode": "tdm",
       "errors": []
     },
     "city_amman": {
       "ok": true,
-      "bytes": 99200,
+      "bytes": 95760,
       "mode": "tdm",
       "errors": []
     },
     "city_cairo": {
       "ok": true,
-      "bytes": 84762,
+      "bytes": 91622,
       "mode": "tdm",
       "errors": []
     },
     "city_riyadh": {
       "ok": true,
-      "bytes": 99790,
+      "bytes": 101686,
       "mode": "tdm",
       "errors": []
     },
     "city_casablanca": {
       "ok": true,
-      "bytes": 83098,
+      "bytes": 90684,
       "mode": "tdm",
       "errors": []
     },
     "defend_active": {
-      "ok": false
+      "ok": false,
+      "isDefend": false,
+      "phase": "countdown",
+      "round": 1,
+      "waves": 2,
+      "cleared": 0,
+      "botsAlive": 4,
+      "botsTotal": 4
     },
     "defend_no_errors": {
       "ok": true,
       "errors": []
     },
     "skin_keffiyeh": {
-      "ok": false,
-      "cloth": false
+      "ok": true,
+      "cloth": true
     }
   },
   "shots": [
