@@ -33,7 +33,7 @@ export function createAbout(): HTMLElement {
     'section', 'menu-screen about-screen',
     el('section', 'card',
       el('h2', 'card-title', BRAND),
-      el('p', '', 'STRIKE 3D is a free browser shooter built on Ravok by mshaheerz, with an Arabic interface and a new Beirut map. First and third person, bots, vehicles and more.'),
+      el('p', '', 'STRIKE 3D is a free browser shooter built on Ravok by mshaheerz, with an Arabic interface, six Arab city maps (Beirut, Damascus, Amman, Cairo, Riyadh, Casablanca), a defend mode and Arabic outfits. First and third person, bots, vehicles and more.'),
       el('p', '', 'Built on ', link('Ravok on GitHub', GAME_PAGE), ' by ', link(MAKER, MAKER_PAGE), ' (code: Apache 2.0, models: CC BY 4.0).')),
     el('section', 'card',
       el('h2', 'card-title', 'Credits'),

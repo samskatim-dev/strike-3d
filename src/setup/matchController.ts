@@ -10,6 +10,7 @@ import type { MapLayout } from '../maps/layoutTypes'
 import { BattlegroundMatch } from '../modes/BattlegroundMatch'
 import type { Match, SessionConfig } from '../modes/session'
 import { TdmMatch } from '../modes/TdmMatch'
+import { DefendMatch } from '../modes/DefendMatch'
 import { Training } from '../modes/Training'
 import type { WeaponLogicSystem } from '../weapon/WeaponLogicSystem'
 
@@ -41,7 +42,9 @@ export function createMatchController(deps: MatchControllerDeps) {
   function startMatch(config: Exclude<SessionConfig, { mode: 'roam' | 'online' }>) {
     endMatch()
     if (config.mode === 'training') match = createTraining()
-    else match = config.mode === 'tdm' ? createTdm(config) : createBattleground(config)
+    else if (config.mode === 'tdm') match = createTdm(config)
+    else if (config.mode === 'defend') match = createDefend(config)
+    else match = createBattleground(config)
   }
 
   function createTraining() {
@@ -89,6 +92,26 @@ export function createMatchController(deps: MatchControllerDeps) {
     tdm.onPhaseChange = (phase, playerWon) => deps.onPhaseChange(phase === 'active', playerWon)
     tdm.onMatchOver = finish
     return tdm
+  }
+
+  function createDefend(config: Extract<SessionConfig, { mode: 'defend' }>) {
+    const defend = new DefendMatch(
+      {
+        physics: deps.physics,
+        scene: deps.scene,
+        pool: deps.enemyPool,
+        player: deps.player,
+        damage: deps.damage,
+        getNav: deps.getNav,
+        getPlayerSpawn: deps.getPlayerSpawn,
+        enemyEvents: deps.enemyEvents,
+        getViewpoint: deps.getViewpoint,
+      },
+      config,
+    )
+    defend.onPhaseChange = (phase, playerWon) => deps.onPhaseChange(phase === 'active', playerWon)
+    defend.onMatchOver = finish
+    return defend
   }
 
   function endMatch() {

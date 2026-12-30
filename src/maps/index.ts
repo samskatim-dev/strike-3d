@@ -46,25 +46,25 @@ export const MAPS: MapMeta[] = [
     id: 'shootRange',
     name: 'Shooting Range',
     description: 'Crossroads with targets, crates and barrels to shoot.',
-    modes: ['roam', 'tdm'],
+    modes: ['roam', 'tdm', 'defend'],
   },
   {
     id: 'suburbanStreet',
     name: 'Suburban Street',
     description: 'Close fights between houses, gardens and fences.',
-    modes: ['tdm'],
+    modes: ['tdm', 'defend'],
   },
   {
     id: 'industrialYard',
     name: 'Industrial Yard',
     description: 'An open yard with low cover, ringed by factories.',
-    modes: ['tdm'],
+    modes: ['tdm', 'defend'],
   },
   {
     id: 'deathmatch1',
     name: 'Team deathmatch 1',
     description: 'A walled arena packed with containers and ramps.',
-    modes: ['tdm'],
+    modes: ['tdm', 'defend'],
   },
   ...CUSTOM_MAPS.map((map) => ({
     id: map.id,
@@ -82,7 +82,7 @@ export const PLAYABLE_MAPS = MAPS.filter(({ isDraft }) => !isDraft)
 function modesOf({ scene, modes }: CustomMap): GameMode[] {
   if (modes) return modes
   const isOpenMap = (scene.playArea ?? DEFAULT_PLAY_AREA) >= OPEN_MAP_PLAY_AREA
-  return isOpenMap ? ['roam', 'battleground'] : ['roam', 'tdm']
+  return isOpenMap ? ['roam', 'battleground'] : ['roam', 'tdm', 'defend']
 }
 
 /**

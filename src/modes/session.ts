@@ -3,9 +3,10 @@ import type { EnemySquad } from '../ai/EnemySquad'
 import type { ItemKind, Item } from './Loot'
 import type { BattlegroundConfig, BattlegroundState } from './BattlegroundMatch'
 import type { TdmConfig, TdmState } from './TdmMatch'
+import type { DefendConfig } from './DefendMatch'
 import type { TrainingState } from './Training'
 
-export type GameMode = 'roam' | 'tdm' | 'battleground' | 'training'
+export type GameMode = 'roam' | 'tdm' | 'battleground' | 'training' | 'defend'
 
 /** What to play, as picked in the menu. */
 export type SessionConfig = { conditions?: ConditionsChoice } & (
@@ -14,6 +15,7 @@ export type SessionConfig = { conditions?: ConditionsChoice } & (
   /** The rest is in the room's settings. */
   | { mode: 'online' }
   | ({ mode: 'tdm' } & TdmConfig)
+  | ({ mode: 'defend' } & DefendConfig)
   | ({ mode: 'battleground' } & BattlegroundConfig)
 )
 
