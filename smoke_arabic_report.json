@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-30T04:07:02.216Z",
-  "ok": false,
+  "when": "2026-12-30T04:14:35.495Z",
+  "ok": true,
   "tests": {
     "menu_cities_ar": {
       "ok": true,
@@ -77,43 +77,44 @@
     },
     "city_damascus": {
       "ok": true,
-      "bytes": 81086,
+      "bytes": 77788,
       "mode": "tdm",
       "errors": []
     },
     "city_amman": {
       "ok": true,
-      "bytes": 95760,
+      "bytes": 100232,
       "mode": "tdm",
       "errors": []
     },
     "city_cairo": {
       "ok": true,
-      "bytes": 91622,
+      "bytes": 85238,
       "mode": "tdm",
       "errors": []
     },
     "city_riyadh": {
       "ok": true,
-      "bytes": 101686,
+      "bytes": 101768,
       "mode": "tdm",
       "errors": []
     },
     "city_casablanca": {
       "ok": true,
-      "bytes": 90684,
+      "bytes": 84330,
       "mode": "tdm",
       "errors": []
     },
     "defend_active": {
-      "ok": false,
-      "isDefend": false,
+      "ok": true,
       "phase": "countdown",
       "round": 1,
       "waves": 2,
       "cleared": 0,
       "botsAlive": 4,
-      "botsTotal": 4
+      "botsTotal": 4,
+      "noticeTitle": "Wave 1",
+      "noticeDetail": "Starts in 3. Hold the point"
     },
     "defend_no_errors": {
       "ok": true,
