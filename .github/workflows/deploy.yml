@@ -67,6 +67,13 @@ jobs:
           CHROME_PATH: /usr/bin/google-chrome
         run: node tools/smoke-cs.mjs
 
+      - name: Smoke tests for the Arab roster (loadout, coins, perks, team names, 5 screenshots)
+        env:
+          BASE_URL: http://127.0.0.1:8124/
+          RND_ROOT: ${{ github.workspace }}
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node tools/smoke-roster.mjs
+
       - name: Server request log - list every 404
         if: always()
         run: |
@@ -94,6 +101,7 @@ jobs:
             git add smoke_report.json tests_shots public/assets/maps/previews public/assets/maps/*.layout.json package-lock.json || true
             [ -f smoke_arabic_report.json ] && git add smoke_arabic_report.json || true
             [ -f smoke_cs_report.json ] && git add smoke_cs_report.json || true
+            [ -f smoke_roster_report.json ] && git add smoke_roster_report.json || true
             git diff --cached --quiet || git commit -m "strike: smoke report + screenshots + previews + layouts [skip ci]"
             if git pull --rebase --autostash -X theirs origin main; then
               git push origin main && break
