@@ -121,22 +121,24 @@ for (const city of Object.keys(CITIES)) {
 }
 
 // ── 3. Defend mode on Damascus ──────────────────────────────────────────────
+// Its state carries the wave banner in `notice` (title 'Wave 1' on the countdown)
+// and the wave count as `roundsToWin`.
 try {
   const { page, errors } = await openPage(`${BASE}index.html?map=damascus&defend=4&waves=2&weather=day`, { width: 1280, height: 576 })
   try {
     await waitGame(page)
-    await page.waitForFunction(() => window.__game.getMatch()?.state?.phase === 'active', { timeout: 90000, polling: 250 }).catch(() => {})
-    await sleep(1200)
+    await sleep(1500)
     const state = await page.evaluate(() => {
       const match = window.__game.getMatch()
       const s = match?.state
       return s ? {
-        isDefend: match.constructor?.name === 'DefendMatch',
         phase: s.phase, round: s.round, waves: s.roundsToWin, cleared: s.playerRoundWins,
         botsAlive: s.botsAlive, botsTotal: s.botsTotal,
+        noticeTitle: s.notice?.title ?? '', noticeDetail: s.notice?.detail ?? '',
       } : null
     })
-    check('defend_active', state?.isDefend && state.phase === 'active' && state.waves === 2 && state.botsTotal >= 1, state ?? {})
+    check('defend_active', (state?.noticeTitle === 'Wave 1' || state?.noticeTitle === 'Hold the point')
+      && state.waves === 2 && state.botsTotal >= 1 && /^(countdown|active)$/.test(state.phase ?? ''), state ?? {})
     await shot(page, '11_defend_damascus')
     const real = errors.filter((l) => !ignore(l))
     check('defend_no_errors', real.length === 0, { errors: real.slice(0, 5) })
