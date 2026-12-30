@@ -3,6 +3,7 @@
 // shop (B). Plain DOM over the canvas so it works on a phone too.
 import type { CsState } from '../modes/CsMatch'
 import type { CsItem } from '../weapon/csWeapons'
+import { teamLabel } from '../character/roster'
 
 const STYLE_ID = 'cs-hud-style'
 const CSS = `
@@ -115,8 +116,14 @@ export class CsHud {
     }
     const moneyText = `$${cs.money}`
     if (this.money.textContent !== moneyText) this.money.textContent = moneyText
-    const sideText = `${cs.side === 'T' ? 'Terrorist' : 'Counter-Terrorist'}${cs.kit ? ' · kit' : ''} · you ${cs.aliveYours} vs ${cs.aliveTheirs}`
-    if (this.side.textContent !== sideText) this.side.textContent = sideText
+    // Separate spans so the Arabic dictionary can translate each piece.
+    const sideHtml = `<span>${cs.side === 'T' ? 'Terrorist' : 'Counter-Terrorist'}</span>${cs.kit ? ' · <span>kit</span>' : ''}`
+      + ` · <span>${teamLabel('blue')}</span> <span>vs</span> <span>${teamLabel('red')}</span>`
+      + ` · <span>you</span> ${cs.aliveYours} <span>vs</span> ${cs.aliveTheirs}`
+    if (this.side.dataset.html !== sideHtml) {
+      this.side.dataset.html = sideHtml
+      this.side.innerHTML = sideHtml
+    }
 
     const showPrompt = !!cs.prompt && cs.phase === 'live'
     this.prompt.style.display = showPrompt ? 'block' : 'none'

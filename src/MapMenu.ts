@@ -14,7 +14,10 @@ import { HAS_ONLINE } from './net/hasOnline'
 import type { RoomClient } from './net/RoomClient'
 import { mapPicture, MODES } from './menu/modes'
 import { createSettings } from './menu/panels'
-import { loadStoredSkin, normalizeSkinId, reskinGameCharacter, saveStoredSkin, SKINS } from './character/skins'
+import { createRosterPicker, type RosterPicker } from './menu/RosterPicker'
+import { getRosterDef } from './character/roster'
+import { rerosterGameCharacter } from './character/rosterLook'
+import { loadStoredRoster } from './profile/progression'
 import './ui/identity.css'
 import './i18n-ar-extra'
 import { fillScreen } from './ui/phoneScreen'
@@ -66,6 +69,7 @@ export class MapMenu {
   private readonly backdrop = el('div', 'menu-backdrop')
   private readonly screens: Record<Screen, HTMLElement>
   private readonly preview = new CharacterPreview()
+  private rosterPicker: RosterPicker | null = null
   private resolver: ((selection: MenuSelection) => void) | null = null
 
   private screen: Screen = 'home'
@@ -89,6 +93,7 @@ export class MapMenu {
 
   constructor(audio: AudioManager, connection: RoomClient) {
     this.root = document.getElementById('map-menu')!
+    this.syncPlayerRig()
     const canvas = el('canvas', 'menu-soldier')
     this.root.append(this.backdrop, canvas)
     this.preview.mount(canvas)
@@ -146,8 +151,8 @@ export class MapMenu {
   show(screen: 'home' | 'online' | 'room' = 'home'): Promise<MenuSelection> {
     if (document.pointerLockElement) document.exitPointerLock()
     this.root.classList.remove('hidden')
-    this.preview.setSkin(loadStoredSkin())
-    this.preview.setCharacter(this.characters.playerId)
+    this.syncPlayerRig()
+    this.preview.setRoster(loadStoredRoster())
     this.goTo(screen)
     return new Promise((resolve) => {
       this.resolver = resolve
@@ -175,6 +180,10 @@ export class MapMenu {
     }
     if (WITH_SOLDIER.includes(screen)) this.preview.start()
     else this.preview.stop()
+    if (screen === 'loadout') {
+      this.rosterPicker?.refresh()
+      this.preview.setRoster(loadStoredRoster())
+    }
     // Going back returns to the entry that was opened.
     const entries = this.screens[screen]
     const target = entries.querySelector<HTMLElement>(`[data-opens="${previous}"]`)
@@ -328,24 +337,30 @@ export class MapMenu {
         },
       })
     }
-    const own = picker('Your soldier', 'player', 'playerId')
-    own.addEventListener('focus', () => this.preview.setCharacter(this.characters.playerId))
-    const enemies = picker('Enemy soldiers', 'enemy', 'enemyId')
-    enemies.addEventListener('focus', () => this.preview.setCharacter(this.characters.enemyId))
-    enemies.addEventListener('blur', () => this.preview.setCharacter(this.characters.playerId))
-    const skin = stepper('Skin', {
-      get: () => SKINS.find(({ id }) => id === loadStoredSkin())?.label ?? '',
-      step: (direction) => {
-        const current = loadStoredSkin()
-        const index = SKINS.findIndex(({ id }) => id === current)
-        const { id } = SKINS[(index + direction + SKINS.length) % SKINS.length]
-        const next = normalizeSkinId(id)
-        saveStoredSkin(next)
-        this.preview.setSkin(next)
-        reskinGameCharacter(next)
+    const roster = createRosterPicker({
+      onSelect: (id) => {
+        this.syncPlayerRig()
+        this.preview.setRoster(id)
+        rerosterGameCharacter(id)
       },
     })
-    return el('section', 'menu-screen loadout-screen', createGunPicker(), el('div', 'options soldier-options', own, enemies, skin))
+    this.rosterPicker = roster
+    const enemies = picker('Enemy soldiers', 'enemy', 'enemyId')
+    enemies.addEventListener('focus', () => this.preview.setCharacter(this.characters.enemyId))
+    enemies.addEventListener('blur', () => this.preview.setRoster(loadStoredRoster()))
+    return el(
+      'section', 'menu-screen loadout-screen',
+      el('div', 'loadout-main', createGunPicker(), roster.element),
+      el('div', 'options soldier-options', enemies),
+    )
+  }
+
+  /** The player's rig follows the picked roster character. */
+  private syncPlayerRig() {
+    const base = getRosterDef(loadStoredRoster()).base
+    if (this.characters.playerId === base) return
+    this.characters = normalizeCharacterSelection({ ...this.characters, playerId: base })
+    saveStoredCharacterSelection(this.characters)
   }
 
   private countStepper(label: string, max: number, get: () => number, set: (count: number) => void): HTMLElement {

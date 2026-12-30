@@ -5,7 +5,7 @@ import type { DamageSystem, Team } from '../ai/DamageSystem'
 import { Enemy } from '../ai/Enemy'
 import { ENEMY_RADIUS, ENEMY_HALF_HEIGHT, randomTerritoryRadius } from '../ai/enemyConstants'
 import type { Scene } from '../Scene'
-import { nextBotIdentity } from '../ai/names'
+import { nextBotIdentity, type BotIdentity } from '../ai/names'
 
 export interface EnemyLifecycleDeps {
   physics: PhysicsSystem
@@ -53,9 +53,9 @@ export function spawnRegisteredEnemy(
   deps: EnemyLifecycleDeps,
   spawn: Vector3,
   territoryRadius = randomTerritoryRadius(),
-  { team, identity }: { team?: Team; identity?: { id: string; name: string } } = {},
+  { team, identity }: { team?: Team; identity?: BotIdentity } = {},
 ) {
-  const enemy = new Enemy(deps.physics, deps.pool, spawn, team, identity ?? nextBotIdentity())
+  const enemy = new Enemy(deps.physics, deps.pool, spawn, team, identity ?? nextBotIdentity(team ?? 'red'))
   // Each enemy guards a circular zone centered on its spawn
   enemy.setTerritory(spawn, territoryRadius)
   deps.scene.add(enemy.rig.object)

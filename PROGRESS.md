@@ -12,6 +12,9 @@ The older hand-written project is now `samskatim-dev/strike-3d-classic` (do not 
   (Dust II boot/shop/round win/plant at A, Mirage load, both previews, no console errors).
   Temporary branch `cs-bundle` (with the `apply-cs` workflow and `tmp-cs-bundle/`) deleted —
   only `main` remains. The failed push run 16 (98840608) was superseded by f3e282e.
+- **Run 18 — Arab roster (this push)**: see the roster section below; CI runs
+  `tools/smoke-roster.mjs` after the other three smokes (report `smoke_roster_report.json`,
+  shots `tests_shots/16_roster_*.jpg`, `17_roster_match.jpg`).
 - Run 14 (commit 75f8831): build OK, old smoke (`smoke_report.json`, `ok: true`) all pass.
 - New smoke `tools/smoke-arabic.mjs` (`smoke_arabic_report.json`): menu_cities_ar PASS
   (all 6 Arab cities listed in Arabic, emblem 150×150, Arabic tagline), no errors;
@@ -61,8 +64,10 @@ The older hand-written project is now `samskatim-dev/strike-3d-classic` (do not 
 ## CI — .github/workflows/deploy.yml
 
 On push to main (or workflow_dispatch): npm install → `node scripts/generate-beirut.cjs` +
-`node scripts/generate-arabic-maps.cjs` → `npm run build:game-sites` (`tsc --noEmit && vite build --mode game-sites`)
+`node scripts/generate-arabic-maps.cjs` + `node scripts/generate-cs-maps.cjs` →
+`npm run build:game-sites` (`tsc --noEmit && vite build --mode game-sites`)
 → copy previews → serve dist on 8124 → `node tools/smoke.mjs` → `node tools/smoke-arabic.mjs`
+→ `node tools/smoke-cs.mjs` → `node tools/smoke-roster.mjs`
 → upload Pages artifact → commit reports + tests_shots + previews + layouts (`[skip ci]`) → deploy-pages.
 
 ## Lessons already paid for
@@ -77,6 +82,9 @@ On push to main (or workflow_dispatch): npm install → `node scripts/generate-b
 4. Production builds minify class names — do not test `constructor.name` in smoke; read state.
 5. SwiftShader runs the fixed simulation step slowly (dt capped at 0.05 per frame): waiting for
    `phase === 'active'` can take minutes; smoke checks should not depend on it.
+6. The commit step of `deploy.yml` carries a `git pull --rebase --autostash -X theirs`; files
+   a smoke overwrites (reports, previews, shots) must be in its `git add` list or the run's
+   results are lost on the next push.
 
 ## Counter-Strike mode (2026-12-30)
 
@@ -110,9 +118,52 @@ On push to main (or workflow_dispatch): npm install → `node scripts/generate-b
   `node tools/smoke-cs.mjs` after the other smokes (Dust II boot + shop + round win + plant,
   Mirage load, previews). Report `smoke_cs_report.json`, shots `13_cs_dust2*`, `15_cs_mirage`.
 
+## Arab roster (2026-12-30)
+
+- **Five Arab characters** — `src/character/roster.ts` (pure data, no three.js): the Syrian
+  Khaled Al-Shami, Lebanese Jad Al-Beiruti, Saudi Fahd Al-Najdi, Egyptian Amr Al-Saidi and
+  Moroccan Youssef Al-Marrakshi. Each has a country, city, flag, base rig
+  (`scout`/`breacher`/`ranger`), a local outfit (`cloth`, `clothAlt`, `pattern` plain/camo/
+  stripes, `headgear` keffiyeh-red / keffiyeh-green / ghutra / tarboosh / hood, optional
+  `cloak: 'bisht'`), a light perk (speed / recoil / ads spread / reload / health multipliers),
+  bot names and an unlock rule:
+  - Syria, Lebanon — free.
+  - Saudi Arabia — 300 coins (white thobe, ghutra + black agal, black bisht cloak).
+  - Egypt — achievement: 10 kills (beige galabeya stripes + red tarboosh, +15% health).
+  - Morocco — 500 coins (hood).
+- **Outfit builder** — `src/character/rosterLook.ts`: paints the character's own meshes
+  (materials flagged `userData.rosterOwned`, so the base model is never mutated for other
+  players), builds the head cloth named `skin-head-cloth` tied to the head bone and the
+  `roster-cloak` bisht mesh; `skins.ts` / `characterAssets.ts` keep the old Default /
+  Keffiyeh / Thobe / Jacket outfits working as before.
+- **Economy & progression** — `src/profile/progression.ts` + roster state stored in
+  localStorage (`strike3d:roster`): coins earned in matches (kills, headshots), unlocks by
+  coins or by kills, the picked character; `window.__game.roster` exposes `snapshot()`,
+  `grantCoins()`, `kill()`, `teams()`, `teamLabel()` for the smoke test.
+- **Loadout UI** — `src/menu/RosterPicker.ts` + `MapMenu.ts`: a «الشخصيات العربية» section in
+  the Loadout screen with five cards (flag, name, country, perk, lock/price/achievement state,
+  selected ring), a coins counter, a detail line and the 3D preview (`CharacterPreview.ts`)
+  turning the picked character with its outfit and cloak. Picked character is saved and used
+  in matches (`Player.ts`, HUD shows its perk; `main.ts` wires it).
+- **Teams & bots** — a TDM match puts the player's character country against a rival country
+  (Beirut match: «فريق لبنان» vs «فريق سوريا») and the enemy bots take that country's names
+  (`src/ai/names.ts` + `enemyLifecycle.ts` / `Enemy.ts`); the HUD (`HUD.ts`, `hudState.ts`,
+  `csHud.ts`) shows the team labels and the roster perk.
+- **Arabic + docs** — `src/i18n-ar-extra.ts` holds every roster string (names, countries,
+  perks, unlock wording, team labels); `docs/ROSTER-AR.md` is the character table;
+  `docs/FPS-IDEAS.md` lists the next FPS ideas (kept as ideas only).
+- **CI** — `deploy.yml` runs `node tools/smoke-roster.mjs` after the other smokes and commits
+  `smoke_roster_report.json`. Check: five cards + Arabic title + flags + locks, coin purchase,
+  achievement unlock at 10 kills, each character on the 3D turntable (`16_roster_<id>.jpg`,
+  one head cloth, >= 2 roster cloth meshes, bisht only on the Saudi), a Beirut TDM match
+  (Egyptian +15 HP perk, «فريق لبنان» vs «فريق سوريا», 4 Syrian bots in roster outfits,
+  `17_roster_match.jpg`), no console errors.
+
 ## Next
 
 - More Arabic coverage where screens are still English (about/credits panel body, pause sub-lines).
 - Defend mode: show the capture bar in the HUD itself (currently the banner shows it above 8%),
   and a marker for the point on the minimap.
+- Roster: more unlock achievements (headshots is already a supported stat), a perk line on
+  the pause screen, and asking the user before adding generated audio.
 - Optional: online rooms need the repo's Node server (`npm start`) — not part of the Pages build.

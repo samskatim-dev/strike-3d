@@ -10,6 +10,8 @@ import { Ragdoll, type Blow } from '../character/Ragdoll'
 import { pickGroundMove, type GroundMove } from '../character/groundMove'
 import { LEG_YAW_LERP_RATE } from '../character/locomotionConstants'
 import { disposeSkeletons } from '../character/rigHelpers'
+import { applyRosterLook } from '../character/rosterLook'
+import { teamRoster, type RosterId } from '../character/roster'
 import { clamp, lerp, wrapAngle } from '../common/math'
 import { CROUCHED_TOP, FALL_OUT_Y, RUN_SPEED } from '../player/movementConstants'
 import { findCover, hidesBody, pathLength, type CoverSpot } from './cover'
@@ -281,7 +283,7 @@ export class Enemy implements Combatant {
     spawn: Vector3,
     team: Team = 'red',
     /** Who it is on the computer that simulates it. */
-    identity?: { id: string; name: string },
+    identity?: { id: string; name: string; roster?: RosterId },
   ) {
     this.name = identity?.name ?? NAMES[_enemySeq % NAMES.length]
     this.id = identity?.id ?? `enemy_${_enemySeq++}`
@@ -299,6 +301,8 @@ export class Enemy implements Combatant {
     this.renderPosition.copy(spawn)
 
     this.rig = pool.spawnRig()
+    // Its team's country decides its clothes (and its name came from the same place).
+    applyRosterLook(this.rig.object, identity?.roster ?? teamRoster(this.team))
     // Someone may be killed before the first picture, and the body falls from where the model is.
     this.rig.object.position.copy(spawn).y += this.rig.feetOffset - ENEMY_FULL_HALF
     this.gun = attachEnemyGun(this.rig.rightHand)

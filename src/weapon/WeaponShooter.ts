@@ -2,6 +2,7 @@ import RAPIER from '@dimforge/rapier3d-compat'
 import { Vector3 } from 'three'
 import type { HitInfo, PhysicsSystem } from '../PhysicsSystem'
 import { SCOPES } from './scopes'
+import { activePerk } from '../profile/progression'
 import type { WeaponStats } from './WeaponData'
 import type { GLSLParticleSystem } from '../particle/GLSLParticleSystem'
 import type { DecalSystem } from '../particle/DecalSystem'
@@ -50,7 +51,9 @@ export class WeaponShooter {
 
     // Apply spread (reduced ×0.2 while ADS — much tighter cone).
     const adsFactor = camera.adsFactor
-    const spreadMul = (1 - adsFactor * 0.8) * (camera.scoped ? SCOPES[camera.scoped].spread : 1) * (isProne ? PRONE_SPREAD : 1)
+    // A roster perk can tighten the cone while aiming down the sights.
+    const adsPerk = adsFactor > 0.35 ? activePerk().adsSpreadMul : 1
+    const spreadMul = (1 - adsFactor * 0.8) * (camera.scoped ? SCOPES[camera.scoped].spread : 1) * (isProne ? PRONE_SPREAD : 1) * adsPerk
     const baseX = _dir.x, baseY = _dir.y, baseZ = _dir.z
     const aim = () => {
       _dir.set(baseX, baseY, baseZ)

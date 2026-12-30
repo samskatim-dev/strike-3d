@@ -11,6 +11,7 @@ import type { TdmState } from '../modes/TdmMatch'
 import type { Garage } from '../vehicle/Garage'
 import type { Mate, RosterEntry } from '../net/OnlineMatch'
 import { settings } from '../settings'
+import { teamLabel } from '../character/roster'
 import type { Throwing } from '../weapon/Throwing'
 import { SCOPES } from '../weapon/scopes'
 import { WEAPONS, type WeaponId } from '../weapon/WeaponData'
@@ -182,6 +183,7 @@ export function drawHudFrame({ hud, cam, logic, player, garage, spectator, throw
           botsAlive: tdm.botsAlive,
           botsTotal: tdm.botsTotal,
           allies: tdm.allies,
+          teams: { blue: teamLabel('blue'), red: teamLabel('red') },
         }
       : undefined,
     banner: match ? pickBanner(match, session.kills) : undefined,

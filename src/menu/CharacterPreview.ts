@@ -20,6 +20,9 @@ import { findBoneByAnySuffix } from '../character/rigHelpers'
 import { WEAPONS, type WeaponId } from '../weapon/WeaponData'
 import { createWeaponModel, mountWeapon } from '../weapon/weaponModel'
 import { applySkin, normalizeSkinId, type SkinId } from '../character/skins'
+import { applyRosterLook } from '../character/rosterLook'
+import { getRosterDef, normalizeRosterId, type RosterId } from '../character/roster'
+import { loadStoredRoster } from '../profile/progression'
 
 /** Resting angle of the soldier, turned a little toward the menu. */
 const REST_ANGLE = -0.45
@@ -62,6 +65,8 @@ export class CharacterPreview {
   private currentId: string | null = null
   /** Outfit on the soldier on show. */
   private skinId: SkinId = 'default'
+  /** Which Arab character's clothes the soldier wears. */
+  private rosterId: RosterId = loadStoredRoster()
 
   private running = false
   private rafId = 0
@@ -114,8 +119,28 @@ export class CharacterPreview {
     const next = normalizeSkinId(skin)
     if (next === this.skinId) return
     this.skinId = next
-    if (this.current) applySkin(this.current, next)
+    if (this.current) {
+      applySkin(this.current, next)
+      applyRosterLook(this.current, this.rosterId)
+    }
   }
+
+  /** Show a roster character: its rig, its clothes and its head cloth. */
+  setRoster(rosterId: RosterId) {
+    const next = normalizeRosterId(rosterId)
+    const base = getRosterDef(next).base
+    const same = !!this.current && this.currentId === base
+    this.rosterId = next
+    if (same) {
+      applySkin(this.current!, this.skinId)
+      applyRosterLook(this.current!, next)
+    } else {
+      this.setCharacter(base)
+    }
+  }
+
+  /** Which roster character is on show. */
+  get roster(): RosterId { return this.rosterId }
 
   /** Swap to a different character. Debounced via a load token; no-op if same. */
   setCharacter(id: string) {
@@ -155,6 +180,7 @@ export class CharacterPreview {
 
     const model = cloneSkeleton(assets.baseRoot)
     applySkin(model, this.skinId)
+    applyRosterLook(model, this.rosterId)
     // Sit the feet on the turntable origin so all rigs share a ground plane.
     model.position.y = -bottomOf(model)
     this.turntable.add(model)

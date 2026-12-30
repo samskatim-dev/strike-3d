@@ -140,6 +140,8 @@ export function applySkin(root: Object3D, skin: SkinId) {
     const paint = (material: Material): Material => {
       const standard = material as MeshStandardMaterial
       if (!standard || !standard.isMeshStandardMaterial) return material
+      // A roster outfit owns its cloth: the plain skin must not tint it.
+      if (standard.userData?.rosterOwned) return material
       let own = standard
       if (!own.userData.skinOwned) {
         own = standard.clone()

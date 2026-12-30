@@ -85,6 +85,9 @@ import type { Vehicle } from './vehicle/Vehicle'
 import { DEFAULT_CONDITIONS, pickConditions } from './weather/conditions'
 import { Weather } from './weather/Weather'
 import { initI18n } from './i18n'
+import { getMatchTeams, setTeamsForMap, teamLabel, type RosterId } from './character/roster'
+import { rerosterGameCharacter } from './character/rosterLook'
+import { addCoins, loadStoredRoster, profileSnapshot, recordKill, resetProfile, selectRoster, unlockWithCoins } from './profile/progression'
 import './ui/arabic.css'
 
 const FIXED_DT = 1 / 60
@@ -162,6 +165,7 @@ async function main() {
   let selectedCharacters = initialSelection.characterSelection
 
   const player = new Player(physics)
+  player.applyPerks()
   scene.add(player.debugMesh)
   player.debugMesh.visible = false
 
@@ -209,6 +213,8 @@ async function main() {
 
     if (rebindCurrentWeapon) await rebindCurrentWeapon()
     syncCharacterView?.()
+    player.applyPerks()
+    rerosterGameCharacter(loadStoredRoster())
   }
 
   await applyCharacterSelection(selectedCharacters)
@@ -570,6 +576,8 @@ async function main() {
       audio.play(headshot ? 'headshot' : 'hitMarker')
       if (killed) audio.play('kill')
       if (killed) kills++
+      // Coins and achievements come from bots killed in a real match, not the training dummies.
+      if (killed && source === player && !getTraining()) recordKill(headshot)
       if (killed && source === player && target.team === 'red') getCs()?.onPlayerKill()
     }
     if (killed) {
@@ -715,6 +723,9 @@ async function main() {
     sessionConfig = config
     kills = 0
     hud.reset()
+    // The map picks which two countries fight here (bots, clothes and team names).
+    setTeamsForMap(currentMapId)
+    player.applyPerks()
     if (config.mode === 'online') {
       // Over before this computer had loaded the map.
       if (connection.room?.playing) void startOnline()
@@ -1033,7 +1044,23 @@ async function main() {
   requestAnimationFrame(frame)
 
   // Handle for the browser console and the automated smoke test (dev and production builds).
-  Object.assign(window, { __game: { player, character, cam, input, logic, weapons, scene, physics, getMatch, getSquad, getOnline, spectator, connection, mapMenu, damage, audio, soft, explosions, throwing, thrown, smoke, hitFx, hud, bagScreen, gunScreen, openBag, garage, weather, debugMenu, getNav: () => nav } })
+  Object.assign(window, {
+    __game: {
+      player, character, cam, input, logic, weapons, scene, physics, getMatch, getSquad, getOnline, spectator, connection, mapMenu, damage, audio, soft, explosions, throwing, thrown, smoke, hitFx, hud, bagScreen, gunScreen, openBag, garage, weather, debugMenu, getNav: () => nav,
+      // The Arab roster, coins and teams, for the smoke test and the console.
+      roster: {
+        snapshot: () => profileSnapshot(),
+        select: (id: string) => selectRoster(id as RosterId),
+        unlock: (id: string) => unlockWithCoins(id as RosterId),
+        grantCoins: (amount: number) => addCoins(amount),
+        kill: (headshot = false) => recordKill(headshot),
+        reset: () => resetProfile(),
+        teams: () => getMatchTeams(),
+        teamLabel: (team: string) => teamLabel(team),
+        applyLook: () => rerosterGameCharacter(loadStoredRoster()),
+      },
+    },
+  })
 }
 
 main().catch((e) => {

@@ -12,6 +12,7 @@ import type { ThirdPersonCharacter } from '../character/ThirdPersonCharacter'
 import { HeldButton, TAP_TIME } from '../common/HeldButton'
 import { settings } from '../settings'
 import { MOVE_SPEED_THRESHOLD, RUN_SPEED_THRESHOLD } from '../character/locomotionConstants'
+import { activePerk } from '../profile/progression'
 
 /** Seconds the gun stays up after the last shot, so bursts don't lower it. */
 const FIRE_POSE_TIME = 0.3
@@ -104,6 +105,8 @@ export class WeaponLogicSystem {
   private hasAllGuns = false
   private timeSinceShot = 1e9
   private timer = 0
+  /** How long the reload that is going takes, perk included. */
+  private reloadTotal = 1
   private dryFireTimer = 0
   /** Seconds until the knife lands, or null when it isn't on its way. */
   private strikeTimer: number | null = null
@@ -286,7 +289,7 @@ export class WeaponLogicSystem {
 
   /** 0..1 through the reload, or null when not reloading. */
   get reloadProgress(): number | null {
-    return this.state === 'Reloading' ? 1 - this.timer / this.stats.reloadTime : null
+    return this.state === 'Reloading' ? 1 - this.timer / this.reloadTotal : null
   }
 
   /** 0 when the weapon was just drawn, 1 once it is ready. */
@@ -325,10 +328,12 @@ export class WeaponLogicSystem {
     const s = this.stats
     if (this.loaded[this.current] >= s.magSize || this.spareRounds <= 0) return
     this.state = 'Reloading'
-    this.timer = s.reloadTime
+    // The character's perk can shorten the reload.
+    this.reloadTotal = Math.max(0.2, s.reloadTime * activePerk().reloadMul)
+    this.timer = this.reloadTotal
     // Match the clip to the weapon's reload time so it ends when the reload does.
     const clip = this.character.animator.getClip('reload_rifle')
-    if (clip) this.act('reload_rifle', clip.duration / s.reloadTime)
+    if (clip) this.act('reload_rifle', clip.duration / this.reloadTotal)
   }
 
   update(dt: number) {
@@ -488,7 +493,7 @@ export class WeaponLogicSystem {
 
     // Recoil + shake reduced while aiming (cleaner tracking).
     const adsFactor = this.camera.adsFactor
-    const recoilMul = (1 - adsFactor * 0.6) * (this.isProne ? PRONE_RECOIL : 1)
+    const recoilMul = (1 - adsFactor * 0.6) * (this.isProne ? PRONE_RECOIL : 1) * activePerk().recoilMul
     const shakeMul = 1 - adsFactor * 0.5
 
     this.onShot?.()

@@ -15,6 +15,8 @@ import { noteDownload } from '../setup/downloads'
 import { buildKnifeClips } from './knifeClips'
 import { findBoneByAnySuffix } from './rigHelpers'
 import { applySkin, loadStoredSkin } from './skins'
+import { applyRosterLook } from './rosterLook'
+import { loadStoredRoster } from '../profile/progression'
 
 /**
  * Loaded-once character assets. The skinned base mesh is kept as a TEMPLATE; the
@@ -149,6 +151,7 @@ export function loadCharacterAssets(definition: CharacterDefinition): Promise<Ch
   // new rig always starts in the outfit picked in the menu.
   return assets.then((loaded) => {
     applySkin(loaded.baseRoot, loadStoredSkin())
+    applyRosterLook(loaded.baseRoot, loadStoredRoster())
     return loaded
   })
 }

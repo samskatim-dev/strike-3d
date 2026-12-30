@@ -40,6 +40,7 @@ import {
   STEP_SMOOTH_RATE,
   WALK_SPEED,
 } from './player/movementConstants'
+import { activePerk } from './profile/progression'
 
 const _hVel = new Vector3()
 const _wishDir = new Vector3()
@@ -328,6 +329,8 @@ export class Player implements Combatant {
     const sprinting = input.isDown('ShiftLeft') || input.isDown('ShiftRight')
     // Crouching disables sprint too — you can't run while ducked.
     let wishSpeed = (sprinting && !this.crouching ? RUN_SPEED : WALK_SPEED) * (wLen > 0 ? 1 : 0)
+    // The picked roster character's perk can make the legs a little faster.
+    wishSpeed *= activePerk().speedMul
     if (this.prone.active) wishSpeed = wLen > 0 ? (this.holdsAim(input, camera) ? PRONE_AIM_SPEED : PRONE_SPEED) : 0
     else if (this.crouching) wishSpeed *= CROUCH_SPEED_SCALE
 
@@ -634,6 +637,14 @@ export class Player implements Combatant {
   }
 
   /** Reset health + teleport to a spawn point for a new round. */
+  /** The picked roster character's perk sets the health pool (Egypt +15). */
+  applyPerks() {
+    const max = Math.round(PLAYER_MAX_HP * activePerk().healthMul)
+    if (max === this.maxHp) return
+    this.maxHp = max
+    this.hp = Math.min(this.hp, max)
+  }
+
   respawn(pos: Vector3) {
     this.hp = this.maxHp
     this.armor = 0

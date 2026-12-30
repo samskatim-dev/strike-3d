@@ -79,7 +79,7 @@ export interface HUDFrame extends Pick<MinimapFrame, 'circles' | 'vehicles' | 'm
   /** How well the shooting goes, on the training ground. */
   training?: Pick<TrainingState, 'shots' | 'hits' | 'lastHit' | 'lap'>
   /** Team deathmatch score. */
-  score?: { round: number; you: number; bots: number; botsAlive: number; botsTotal: number; allies?: { alive: number; total: number } }
+  score?: { round: number; you: number; bots: number; botsAlive: number; botsTotal: number; allies?: { alive: number; total: number }; teams?: { blue: string; red: string } }
   /** Large message in the upper middle. */
   banner?: { title: string; detail?: string; tone: 'neutral' | 'good' | 'bad' }
   /** Remind the player that B lets them pick other guns. */
@@ -679,16 +679,17 @@ export class HUD {
   }
 
   /** You on the left, bots on the right, and a mark for each bot still alive. */
-  private drawScore({ round, you, bots, botsAlive, botsTotal, allies }: NonNullable<HUDFrame['score']>) {
+  private drawScore({ round, you, bots, botsAlive, botsTotal, allies, teams }: NonNullable<HUDFrame['score']>) {
     const cx = this.width / 2
     const top = MARGIN - 12
     this.panel(cx - 216, top, 140, 48, PANEL)
     this.panel(cx + 76, top, 140, 48, PANEL)
     this.panel(cx - 74, top, 148, 48, WHITE)
-    this.text(allies ? 'Allies' : 'You', cx - 190, top + 25, allies ? 18 : 21, MUTED)
+    const teamSize = teams ? 17 : allies ? 18 : 21
+    this.text(teams ? teams.blue : allies ? 'Allies' : 'You', cx - 190, top + 25, teamSize, MUTED)
     this.text(String(you), cx - 98, top + 25, 36, WHITE, 'right')
     this.text(String(bots), cx + 102, top + 25, 36, '#ff9385')
-    this.text(allies ? 'Enemies' : 'Bots', cx + 194, top + 25, allies ? 18 : 21, MUTED, 'right')
+    this.text(teams ? teams.red : allies ? 'Enemies' : 'Bots', cx + 194, top + 25, teamSize, MUTED, 'right')
     this.text(`Round ${round}`, cx, top + 25, 25, INK, 'center')
     if (allies) {
       this.drawMarks(cx - 146, top + 58, allies.alive, allies.total, GREEN)

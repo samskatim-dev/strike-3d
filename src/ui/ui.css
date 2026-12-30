@@ -248,6 +248,38 @@ kbd + kbd { margin-left: 4px; }
 .soldier-options { align-self: end; margin-bottom: 8px; }
 .soldier-options .option-row { grid-template-columns: minmax(0, 1fr) minmax(130px, 1.2fr); background: var(--panel); }
 .soldier-options .option-row:focus { background: var(--white); }
+
+/* The Arab roster in the loadout: five cards, coins in the title line, a detail line. */
+.loadout-main { display: grid; gap: 16px; width: 100%; align-content: center; }
+.roster-picker { display: grid; gap: 8px; width: 100%; }
+.roster-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.roster-coins { font-size: 18px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.roster-coins-value { font-size: 24px; color: var(--glow); }
+.roster-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.roster-card { display: grid; align-content: start; gap: 1px; padding: 8px 10px 10px; text-align: start; background: var(--panel); clip-path: var(--cut-corner); }
+.roster-card:focus, .roster-card:hover { background: var(--white); color: var(--ink); }
+.roster-card.is-selected { background: var(--glow-dim); box-shadow: inset 0 0 0 2px var(--glow); }
+.roster-card.is-selected:focus { background: var(--white); }
+.roster-card.is-locked { opacity: 0.78; }
+.roster-flag { font-size: 21px; line-height: 1.1; }
+.roster-name { font-size: 16px; line-height: 1.15; }
+.roster-country { font-size: 13px; color: var(--muted); }
+.roster-city { display: none; }
+.roster-perk { font-style: normal; font-size: 13px; color: var(--glow); }
+.roster-state { margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.roster-card.is-locked .roster-state { color: #ffb15c; }
+.roster-card:focus .roster-country, .roster-card:focus .roster-state { color: inherit; }
+.roster-detail { display: grid; gap: 3px; padding: 9px 12px 10px; background: var(--plate); border-inline-start: 3px solid var(--glow); }
+.roster-detail-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.roster-detail-name { font-size: 21px; }
+.roster-detail-from { display: inline-flex; gap: 6px; align-items: baseline; font-size: 15px; color: var(--muted); }
+.roster-detail-desc { margin: 0; font-size: 15px; color: var(--white); }
+.roster-detail-perk { margin: 0; font-size: 15px; color: var(--muted); }
+.roster-detail-perk em { font-style: normal; color: var(--glow); margin-inline-end: 6px; }
+.roster-detail-perk b { color: var(--white); }
+@media (max-width: 900px) {
+  .roster-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .gun-picker { display: grid; gap: 22px; width: 100%; }
 .gun-picker p { margin: 0; }
 .gun-picker .step-title { margin-bottom: 10px; }
