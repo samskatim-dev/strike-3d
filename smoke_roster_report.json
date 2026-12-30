@@ -1,0 +1,130 @@
+{
+  "when": "2026-12-30T05:32:06.374Z",
+  "ok": false,
+  "tests": {
+    "roster_cards": {
+      "ok": true,
+      "cards": [
+        {
+          "id": "syrian",
+          "text": "🇸🇾 خالد الشامي سوريا خفّة قدم مختار",
+          "name": "خالد الشامي",
+          "country": "سوريا",
+          "perk": "خفّة قدم",
+          "state": "مختار",
+          "selected": true,
+          "locked": false,
+          "achievement": false
+        },
+        {
+          "id": "lebanese",
+          "text": "🇱🇧 جاد البيروتي لبنان إيد ثابتة مفتوح",
+          "name": "جاد البيروتي",
+          "country": "لبنان",
+          "perk": "إيد ثابتة",
+          "state": "مفتوح",
+          "selected": false,
+          "locked": false,
+          "achievement": false
+        },
+        {
+          "id": "saudi",
+          "text": "🇸🇦 فهد النجدي السعودية عين الصقر بدك 300 كوينز كمان",
+          "name": "فهد النجدي",
+          "country": "السعودية",
+          "perk": "عين الصقر",
+          "state": "بدك 300 كوينز كمان",
+          "selected": false,
+          "locked": true,
+          "achievement": false
+        },
+        {
+          "id": "egyptian",
+          "text": "🇪🇬 عمرو الصعيدي مصر جسد حديد إنجاز: 10 قتلات",
+          "name": "عمرو الصعيدي",
+          "country": "مصر",
+          "perk": "جسد حديد",
+          "state": "إنجاز: 10 قتلات",
+          "selected": false,
+          "locked": true,
+          "achievement": true
+        },
+        {
+          "id": "moroccan",
+          "text": "🇲🇦 يوسف المراكشي المغرب إيد سريعة بدك 500 كوينز كمان",
+          "name": "يوسف المراكشي",
+          "country": "المغرب",
+          "perk": "إيد سريعة",
+          "state": "بدك 500 كوينز كمان",
+          "selected": false,
+          "locked": true,
+          "achievement": false
+        }
+      ],
+      "title": {
+        "heading": "الشخصيات العربية 0 كوينز",
+        "coins": "0",
+        "detail": "خالد الشامي 🇸🇾 سوريا · دمشق مقاتل من حارات دمشق: شماغ أحمر وجاكيت زيتوني وخفيف الحركة. الميزةLight feet: الجري أسرع ٥٪."
+      }
+    },
+    "roster_title_ar": {
+      "ok": true,
+      "heading": "الشخصيات العربية 0 كوينز",
+      "coins": "0",
+      "detail": "خالد الشامي 🇸🇾 سوريا · دمشق مقاتل من حارات دمشق: شماغ أحمر وجاكيت زيتوني وخفيف الحركة. الميزةLight feet: الجري أسرع ٥٪."
+    },
+    "roster_loadout": {
+      "ok": false,
+      "error": "TypeError: Cannot read properties of undefined (reading 'roster')\n    at evaluate (evaluate at file:///home/runner/work/strike-3d/strike-3d/tools/smoke-roster.mjs:128:16, <anonymous>:0:21)\n    at #evaluate (file:///home/runner/work/strike-3d/strike-3d/node_modules/puppeteer-core/lib/esm/puppeteer/cdp/ExecutionContext.js:388:19)\n    at async ExecutionContext.evaluate (file:///home/runner/work/strike-3d/strike-3d/node_modules/puppeteer-core/lib/esm/puppeteer/cdp/ExecutionContext.js:275:16)\n    at async IsolatedWorld.evaluate (file:///home/runner/work/strike-3d/strike-3d/node_modules/puppeteer-core/lib/esm/puppeteer/cdp/IsolatedWorld.js:97:16)\n    at async CdpFrame.evaluate (file:///home/runner/work/strike-3d/strike-3d/node_modules/puppeteer-core/lib/esm/puppeteer/api/Frame.js:345:20)\n    at async CdpPage.evaluate (file:///home/runner/work/strike-3d/strike-3d/node_modules/puppeteer-core/lib/esm/puppeteer/api/Page.js:808:20)\n    at async file:///home/runner/work/strike-3d/strike-3d/tools/smoke-roster.mjs:128:5"
+    },
+    "roster_match": {
+      "ok": false,
+      "roster": "syrian",
+      "maxHp": 100,
+      "hp": 100,
+      "teams": {
+        "blue": "lebanese",
+        "red": "syrian"
+      },
+      "labels": {
+        "blue": "Team Lebanon",
+        "red": "Team Syria"
+      },
+      "headCloths": 1,
+      "clothMeshes": 3,
+      "bots": [
+        {
+          "name": "Omar Al-Dimashqi",
+          "team": "red",
+          "botHeads": 1,
+          "botCloth": 3
+        },
+        {
+          "name": "Yazan Al-Halabi",
+          "team": "red",
+          "botHeads": 1,
+          "botCloth": 3
+        },
+        {
+          "name": "Nizar Al-Homsi",
+          "team": "red",
+          "botHeads": 1,
+          "botCloth": 3
+        },
+        {
+          "name": "Sami Al-Shami",
+          "team": "red",
+          "botHeads": 1,
+          "botCloth": 3
+        }
+      ]
+    },
+    "roster_match_no_errors": {
+      "ok": true,
+      "errors": []
+    }
+  },
+  "shots": [
+    "17_roster_match.jpg"
+  ]
+}

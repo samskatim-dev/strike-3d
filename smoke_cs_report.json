@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-30T04:56:05.805Z",
+  "when": "2026-12-30T05:29:58.775Z",
   "ok": true,
   "tests": {
     "cs_dust2_load": {
@@ -50,7 +50,7 @@
       "bomb": {
         "planted": true,
         "site": "A",
-        "timer": 39.783333333333346,
+        "timer": 39.73333333333335,
         "defuse": 0,
         "defusing": false
       },

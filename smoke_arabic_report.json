@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-30T04:52:47.333Z",
+  "when": "2026-12-30T05:27:05.566Z",
   "ok": true,
   "tests": {
     "menu_cities_ar": {
@@ -86,31 +86,31 @@
     },
     "city_damascus": {
       "ok": true,
-      "bytes": 82368,
+      "bytes": 82336,
       "mode": "tdm",
       "errors": []
     },
     "city_amman": {
       "ok": true,
-      "bytes": 95700,
+      "bytes": 101852,
       "mode": "tdm",
       "errors": []
     },
     "city_cairo": {
       "ok": true,
-      "bytes": 85858,
+      "bytes": 85414,
       "mode": "tdm",
       "errors": []
     },
     "city_riyadh": {
       "ok": true,
-      "bytes": 95544,
+      "bytes": 100856,
       "mode": "tdm",
       "errors": []
     },
     "city_casablanca": {
       "ok": true,
-      "bytes": 88500,
+      "bytes": 85172,
       "mode": "tdm",
       "errors": []
     },

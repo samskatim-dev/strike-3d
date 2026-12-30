@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-30T04:50:39.819Z",
+  "when": "2026-12-30T05:25:19.685Z",
   "ok": true,
   "tests": {
     "menu_ar": {
@@ -39,7 +39,7 @@
       "cam": "FPP",
       "pos": {
         "x": -13.05,
-        "y": 2.5,
+        "y": 2.18,
         "z": 18.45
       },
       "ammo": 30,
@@ -52,7 +52,7 @@
     },
     "walk": {
       "ok": true,
-      "distance": 0.1
+      "distance": 0.27
     },
     "fire": {
       "ok": true,
@@ -73,7 +73,7 @@
     },
     "beirut_preview": {
       "ok": true,
-      "bytes": 87670
+      "bytes": 95090
     },
     "phone_menu": {
       "ok": true,
