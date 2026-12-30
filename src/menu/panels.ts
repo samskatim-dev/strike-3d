@@ -7,6 +7,7 @@ import { isTouch } from '../common/device'
 import { askForGyro, watchGyro } from '../touch/gyro'
 import { openLayoutEditor, openLayoutFile, saveLayoutFile } from '../touch/LayoutEditor'
 import { el, slider, stepper } from './dom'
+import { getLang, setLang } from '../i18n'
 
 const percent = (value: number) => `${Math.round(value * 100)}%`
 
@@ -82,6 +83,10 @@ function createGamePanel(): HTMLElement {
     })]),
     switchRow('Sliding', 'sliding'),
     switchRow('Show frame rate', 'showFps'),
+    stepper('Language', {
+      get: () => (getLang() === 'ar' ? 'العربية' : 'English'),
+      step: () => setLang(getLang() === 'ar' ? 'en' : 'ar'),
+    }),
   )
 }
 
