@@ -33,6 +33,11 @@ jobs:
       - name: Type-check and build (static game-sites build, no studio, no online server needed)
         run: npm run build:game-sites
 
+      - name: Copy the last Beirut preview into the build (if there is one)
+        run: |
+          mkdir -p dist-game-sites/assets/maps/previews
+          if [ -f public/assets/maps/previews/beirut.webp ]; then cp public/assets/maps/previews/beirut.webp dist-game-sites/assets/maps/previews/; fi
+
       - name: Serve the build locally
         run: |
           (cd dist-game-sites && nohup python3 -m http.server 8124 --bind 127.0.0.1 >/tmp/http.log 2>&1 &)
@@ -44,6 +49,12 @@ jobs:
           RND_ROOT: ${{ github.workspace }}
           CHROME_PATH: /usr/bin/google-chrome
         run: node tools/smoke.mjs
+
+      - name: Server request log - list every 404
+        if: always()
+        run: |
+          echo '--- requests with 404 ---'
+          grep ' 404 ' /tmp/http.log | awk '{print $7}' | sort | uniq -c | sort -rn | head -30 || true
 
       - name: Copy the fresh Beirut preview into the build
         run: |
@@ -63,9 +74,9 @@ jobs:
           git config user.name "pally-build"
           git config user.email "actions@users.noreply.github.com"
           for i in 1 2 3; do
-            git add smoke_report.json tests_shots public/assets/maps/previews public/assets/maps/beirut.layout.json || true
+            git add smoke_report.json tests_shots public/assets/maps/previews public/assets/maps/beirut.layout.json package-lock.json || true
             git diff --cached --quiet || git commit -m "strike: smoke report + screenshots + previews [skip ci]"
-            if git pull --rebase -X theirs origin main; then
+            if git pull --rebase --autostash -X theirs origin main; then
               git push origin main && break
             fi
             git rebase --abort 2>/dev/null || true
