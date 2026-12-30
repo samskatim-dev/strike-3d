@@ -6,6 +6,7 @@ import type { GameMode, SessionConfig } from './modes/session'
 import { CONDITIONS, type ConditionsChoice } from './weather/conditions'
 import { CharacterPreview } from './menu/CharacterPreview'
 import { createAbout, MAKER } from './menu/about'
+import { BRAND } from './i18n'
 import { el, enableMenuKeys, focusEntry, menuItem, stepper } from './menu/dom'
 import { createGunPicker, createGunsRow } from './menu/GunPicker'
 import { OnlineLobby } from './menu/OnlineLobby'
@@ -189,7 +190,7 @@ export class MapMenu {
   }
 
   private buildTabs() {
-    const home = el('button', 'menu-brand', 'Ravok')
+    const home = el('button', 'menu-brand', BRAND)
     home.addEventListener('click', () => this.goTo('home'))
     const tabs = PAGES.map(({ screen, name }) => {
       const tab = el('button', 'menu-tab', name)
@@ -205,7 +206,7 @@ export class MapMenu {
   }
 
   private buildHome(): HTMLElement {
-    const maker = el('button', 'maker-line', `Made by ${MAKER}`, el('span', '', 'About'))
+    const maker = el('button', 'maker-line', `Based on Ravok by ${MAKER}`, el('span', '', 'About'))
     maker.type = 'button'
     maker.dataset.nav = ''
     maker.dataset.opens = 'about'
@@ -213,7 +214,7 @@ export class MapMenu {
     return el(
       'section',
       'menu-screen home-screen',
-      el('h1', 'game-title', 'Ravok'),
+      el('h1', 'game-title', BRAND),
       el('nav', 'menu-list', ...PAGES.filter(({ screen }) => screen !== 'about').map(({ screen, name, summary }) => {
         const item = menuItem(name, () => this.goTo(screen), summary)
         item.dataset.opens = screen
