@@ -3,18 +3,12 @@
     "id": "beirut",
     "name": "Beirut",
     "description": "Dense city blocks, narrow alleys and containers.",
-    "modes": [
-      "roam",
-      "tdm"
-    ],
+    "modes": ["roam", "tdm", "defend"],
     "scene": {
       "kind": "props",
       "groundSize": 110,
       "groundColor": 11901546,
-      "realistic": {
-        "surface": "dirt",
-        "tint": 16777215
-      },
+      "realistic": { "surface": "dirt", "tint": 16777215 },
       "playArea": 36
     }
   },
@@ -36,10 +30,7 @@
       "kind": "props",
       "groundSize": 420,
       "groundColor": 7175266,
-      "realistic": {
-        "surface": "grass",
-        "tint": 10862192
-      },
+      "realistic": { "surface": "grass", "tint": 10862192 },
       "playArea": 190
     }
   },
@@ -51,10 +42,7 @@
       "kind": "props",
       "groundSize": 90,
       "groundColor": 11901546,
-      "realistic": {
-        "surface": "dirt",
-        "tint": 16777215
-      },
+      "realistic": { "surface": "dirt", "tint": 16777215 },
       "playArea": 36
     }
   },
@@ -62,18 +50,78 @@
     "id": "training-ground",
     "name": "Training Ground",
     "description": "A firing range up to 200 m, courses for sliding, leaning and climbing, a yard for grenades and smoke, and a race track.",
-    "modes": [
-      "training"
-    ],
+    "modes": ["training"],
     "scene": {
       "kind": "props",
       "groundSize": 320,
       "groundColor": 7175266,
       "playArea": 118,
-      "realistic": {
-        "surface": "grass",
-        "tint": 11059320
-      }
+      "realistic": { "surface": "grass", "tint": 11059320 }
+    }
+  },
+  {
+    "id": "damascus",
+    "name": "Damascus",
+    "description": "Old stone houses, arcades, a souk and a fountain in the courtyard.",
+    "modes": ["roam", "tdm", "defend"],
+    "scene": {
+      "kind": "props",
+      "groundSize": 110,
+      "groundColor": 14143426,
+      "realistic": { "surface": "paving", "tint": 14275268 },
+      "playArea": 36
+    }
+  },
+  {
+    "id": "amman",
+    "name": "Amman",
+    "description": "A hillside quarter of stone houses, metal stairs and olive trees.",
+    "modes": ["roam", "tdm", "defend"],
+    "scene": {
+      "kind": "props",
+      "groundSize": 110,
+      "groundColor": 13738632,
+      "realistic": { "surface": "dirt", "tint": 14723987 },
+      "playArea": 36
+    }
+  },
+  {
+    "id": "cairo",
+    "name": "Cairo",
+    "description": "An old street with tall houses, market stalls and two minarets.",
+    "modes": ["roam", "tdm", "defend"],
+    "scene": {
+      "kind": "props",
+      "groundSize": 110,
+      "groundColor": 13615790,
+      "realistic": { "surface": "asphalt", "tint": 14076340 },
+      "playArea": 36
+    }
+  },
+  {
+    "id": "riyadh",
+    "name": "Riyadh",
+    "description": "A Najdi quarter of mud houses, a majlis tent and palm trees.",
+    "modes": ["roam", "tdm", "defend"],
+    "scene": {
+      "kind": "props",
+      "groundSize": 110,
+      "groundColor": 13936241,
+      "realistic": { "surface": "dirt", "tint": 14264427 },
+      "playArea": 36
+    }
+  },
+  {
+    "id": "casablanca",
+    "name": "Casablanca",
+    "description": "White arcades and a round blue souq of containers.",
+    "modes": ["roam", "tdm", "defend"],
+    "scene": {
+      "kind": "props",
+      "groundSize": 110,
+      "groundColor": 15002862,
+      "realistic": { "surface": "paving", "tint": 15265521 },
+      "playArea": 36
     }
   }
 ]

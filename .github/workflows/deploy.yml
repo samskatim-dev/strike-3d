@@ -27,28 +27,37 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Build the Beirut map layout (checks overlaps + spawns)
-        run: node scripts/generate-beirut.cjs
+      - name: Build the city map layouts (checks overlaps + spawns)
+        run: |
+          node scripts/generate-beirut.cjs
+          node scripts/generate-arabic-maps.cjs
 
       - name: Type-check and build (static game-sites build, no studio, no online server needed)
         run: npm run build:game-sites
 
-      - name: Copy the last Beirut preview into the build (if there is one)
+      - name: Copy the last map previews into the build (if there are any)
         run: |
           mkdir -p dist-game-sites/assets/maps/previews
-          if [ -f public/assets/maps/previews/beirut.webp ]; then cp public/assets/maps/previews/beirut.webp dist-game-sites/assets/maps/previews/; fi
+          cp public/assets/maps/previews/*.webp dist-game-sites/assets/maps/previews/ 2>/dev/null || true
 
       - name: Serve the build locally
         run: |
           (cd dist-game-sites && nohup python3 -m http.server 8124 --bind 127.0.0.1 >/tmp/http.log 2>&1 &)
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8124/index.html >/dev/null && break; sleep 1; done
 
-      - name: Smoke tests + screenshots + Beirut preview (headless Chrome)
+      - name: Smoke tests + screenshots + map previews (headless Chrome)
         env:
           BASE_URL: http://127.0.0.1:8124/
           RND_ROOT: ${{ github.workspace }}
           CHROME_PATH: /usr/bin/google-chrome
         run: node tools/smoke.mjs
+
+      - name: Smoke tests for the Arab city maps, defend mode and outfits (headless Chrome)
+        env:
+          BASE_URL: http://127.0.0.1:8124/
+          RND_ROOT: ${{ github.workspace }}
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node tools/smoke-arabic.mjs
 
       - name: Server request log - list every 404
         if: always()
@@ -56,10 +65,10 @@ jobs:
           echo '--- requests with 404 ---'
           grep ' 404 ' /tmp/http.log | awk '{print $7}' | sort | uniq -c | sort -rn | head -30 || true
 
-      - name: Copy the fresh Beirut preview into the build
+      - name: Copy the fresh map previews into the build
         run: |
           mkdir -p dist-game-sites/assets/maps/previews
-          if [ -f public/assets/maps/previews/beirut.webp ]; then cp public/assets/maps/previews/beirut.webp dist-game-sites/assets/maps/previews/; fi
+          cp public/assets/maps/previews/*.webp dist-game-sites/assets/maps/previews/ 2>/dev/null || true
 
       - name: Upload Pages artifact
         if: success()
@@ -74,8 +83,9 @@ jobs:
           git config user.name "pally-build"
           git config user.email "actions@users.noreply.github.com"
           for i in 1 2 3; do
-            git add smoke_report.json tests_shots public/assets/maps/previews public/assets/maps/beirut.layout.json package-lock.json || true
-            git diff --cached --quiet || git commit -m "strike: smoke report + screenshots + previews [skip ci]"
+            git add smoke_report.json tests_shots public/assets/maps/previews public/assets/maps/*.layout.json package-lock.json || true
+            [ -f smoke_arabic_report.json ] && git add smoke_arabic_report.json || true
+            git diff --cached --quiet || git commit -m "strike: smoke report + screenshots + previews + layouts [skip ci]"
             if git pull --rebase --autostash -X theirs origin main; then
               git push origin main && break
             fi

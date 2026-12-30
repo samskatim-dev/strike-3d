@@ -1,0 +1,9 @@
+/* STRIKE 3D — the emblem and the line under the title on the home screen. */
+
+.home-head { display: flex; align-items: center; gap: clamp(10px, 2.4vh, 28px); }
+.game-logo { width: clamp(48px, 12vh, 130px); height: auto; flex: none; filter: drop-shadow(0 0 16px var(--glow-dim)); }
+.game-tagline { margin: -0.4em 0 0; color: var(--muted); font-size: clamp(15px, 2.4vh, 22px); letter-spacing: 0.06em; }
+body.lang-ar .game-tagline { letter-spacing: 0; }
+@media (max-height: 560px) {
+  .game-logo, .game-tagline { display: none; }
+}
