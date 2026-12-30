@@ -30,7 +30,7 @@ jobs:
       - name: Build the Beirut map layout (checks overlaps + spawns)
         run: node scripts/generate-beirut.cjs
 
-      - name: Type-check and build (static game-sites build: no studio, no online server needed)
+      - name: Type-check and build (static game-sites build, no studio, no online server needed)
         run: npm run build:game-sites
 
       - name: Serve the build locally
