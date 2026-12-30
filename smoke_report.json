@@ -1,0 +1,112 @@
+{
+  "when": "2026-12-30T03:34:04.778Z",
+  "ok": false,
+  "tests": {
+    "menu_ar": {
+      "ok": true,
+      "title": "STRIKE 3D — browser shooter",
+      "heading": "STRIKE 3D",
+      "lang": "ar",
+      "arabic": true,
+      "maps": [
+        "shootRange",
+        "suburbanStreet",
+        "industrialYard",
+        "deathmatch1",
+        "beirut",
+        "pine-valley",
+        "scrap-yard",
+        "training-ground"
+      ]
+    },
+    "play_screen": {
+      "ok": true,
+      "mode": 1,
+      "map": "بيروت",
+      "tileShown": true
+    },
+    "game_started": {
+      "ok": true,
+      "mode": "tdm",
+      "phase": "countdown",
+      "cam": "FPP",
+      "pos": {
+        "x": -13.05,
+        "y": 1.86,
+        "z": 18.45
+      },
+      "ammo": 30,
+      "weapon": "ak47",
+      "loadingHidden": true
+    },
+    "third_person": {
+      "ok": true,
+      "cam": "TPP"
+    },
+    "walk": {
+      "ok": true,
+      "distance": 0.25
+    },
+    "fire": {
+      "ok": true,
+      "before": 30,
+      "after": 29
+    },
+    "no_errors": {
+      "ok": false,
+      "errors": [
+        "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+        "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+        "console: Failed to load resource: the server responded with a status of 404 (File not found)"
+      ]
+    },
+    "menu_en": {
+      "ok": true,
+      "arabic": false
+    },
+    "menu_en_no_errors": {
+      "ok": false,
+      "errors": [
+        "console: Failed to load resource: the server responded with a status of 404 (File not found)"
+      ]
+    },
+    "beirut_preview": {
+      "ok": true,
+      "bytes": 88704
+    },
+    "phone_menu": {
+      "ok": true,
+      "touch": true,
+      "title": {
+        "x": 16,
+        "y": 62.359375,
+        "width": 259.65625,
+        "height": 39.890625,
+        "top": 62.359375,
+        "right": 275.65625,
+        "bottom": 102.25,
+        "left": 16
+      },
+      "play": {
+        "x": 2,
+        "y": 112.25,
+        "width": 260,
+        "height": 56.375,
+        "top": 112.25,
+        "right": 262,
+        "bottom": 168.625,
+        "left": 2
+      }
+    }
+  },
+  "shots": [
+    "01_menu_ar.jpg",
+    "02_play_ar.jpg",
+    "03_beirut_fp.jpg",
+    "04_beirut_tpp.jpg",
+    "05_beirut_fight.jpg",
+    "06_menu_en.jpg",
+    "07_beirut_preview.jpg",
+    "08_menu_phone.jpg"
+  ]
+}
