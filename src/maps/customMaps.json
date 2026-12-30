@@ -1,5 +1,24 @@
 [
   {
+    "id": "beirut",
+    "name": "Beirut",
+    "description": "Dense city blocks, narrow alleys and containers.",
+    "modes": [
+      "roam",
+      "tdm"
+    ],
+    "scene": {
+      "kind": "props",
+      "groundSize": 110,
+      "groundColor": 11901546,
+      "realistic": {
+        "surface": "dirt",
+        "tint": 16777215
+      },
+      "playArea": 36
+    }
+  },
+  {
     "id": "man",
     "name": "man",
     "isDraft": true,

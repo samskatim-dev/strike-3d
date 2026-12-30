@@ -1,0 +1,15 @@
+/* STRIKE 3D — Arabic lettering: a font that carries Arabic, and no squeezing or spacing that breaks it. */
+body.lang-ar {
+  --font: "Noto Kufi Arabic", "Noto Sans Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, "Geeza Pro", Arial, sans-serif;
+}
+body.lang-ar #loading, body.lang-ar #map-menu, body.lang-ar #pause-menu, body.lang-ar #start-prompt,
+body.lang-ar #bag-screen, body.lang-ar #gun-screen, body.lang-ar #turn-phone {
+  font-stretch: normal;
+  letter-spacing: 0;
+}
+body.lang-ar .game-title, body.lang-ar .screen-title, body.lang-ar .loading-title,
+body.lang-ar .menu-brand, body.lang-ar .step-title {
+  font-stretch: normal;
+  letter-spacing: 0;
+}
+body.lang-ar .game-title { font-size: clamp(54px, 14vh, 150px); }

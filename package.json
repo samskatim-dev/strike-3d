@@ -1,11 +1,25 @@
 {
-  "name": "ravok",
+  "name": "strike-3d",
   "private": true,
-  "version": "0.1.0",
-  "description": "Multiplayer first-person and third-person shooter in the browser, built with Three.js, Rapier and TypeScript",
-  "keywords": ["threejs", "rapier", "typescript", "fps", "third-person-shooter", "multiplayer", "browser-game", "webgl", "inverse-kinematics", "battle-royale"],
-  "homepage": "https://fpp-tpp-shooter-starter.vercel.app",
-  "repository": { "type": "git", "url": "git+https://github.com/mshaheerz/ravok.git" },
+  "version": "1.0.0",
+  "description": "STRIKE 3D — first-person and third-person browser shooter with an Arabic interface, bots and vehicles. Based on Ravok by mshaheerz (Apache 2.0).",
+  "keywords": [
+    "threejs",
+    "rapier",
+    "typescript",
+    "fps",
+    "third-person-shooter",
+    "multiplayer",
+    "browser-game",
+    "webgl",
+    "inverse-kinematics",
+    "battle-royale"
+  ],
+  "homepage": "https://samskatim-dev.github.io/strike-3d/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samskatim-dev/strike-3d.git"
+  },
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
@@ -25,7 +39,9 @@
     "studio": "vite --open /studio",
     "map": "tsx scripts/map.ts",
     "slim-animations": "tsx scripts/slim-animations.ts",
-    "structures": "tsx scripts/build-structures.ts"
+    "structures": "tsx scripts/build-structures.ts",
+    "beirut": "node scripts/generate-beirut.cjs",
+    "smoke": "node tools/smoke.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
@@ -40,6 +56,7 @@
     "fbx2gltf": "^0.9.7-p1",
     "tsx": "^4.19.1",
     "typescript": "^5.6.2",
-    "vite": "^8.0.16"
+    "vite": "^8.0.16",
+    "puppeteer-core": "^23.0.0"
   }
 }

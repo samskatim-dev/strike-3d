@@ -1,6 +1,14 @@
 Ravok
 Copyright 2026 mshaheerz
 
+STRIKE 3D (this fork)
+Copyright 2026 samskatim-dev
+
+Changes from Ravok: Arabic interface (src/i18n.ts and the text hooks in the menus,
+HUD and settings), the "Beirut" map (public/assets/maps/beirut.layout.json and
+scripts/generate-beirut.cjs), the smoke test and screenshots (tools/smoke.mjs),
+the GitHub Pages deployment workflow, and the STRIKE 3D name and branding.
+
 Based on Ravok by mshaheerz
 https://github.com/mshaheerz/ravok
 

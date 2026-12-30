@@ -1,3 +1,4 @@
+import { BRAND } from '../i18n'
 import { el } from './dom'
 
 export const MAKER = 'mshaheerz'
@@ -31,9 +32,9 @@ export function createAbout(): HTMLElement {
   return el(
     'section', 'menu-screen about-screen',
     el('section', 'card',
-      el('h2', 'card-title', `Made by ${MAKER}`),
-      el('p', '', 'Ravok is a free shooter for the browser, in first and third person. The guns, soldiers and vehicles were made for this game, except the sniper rifle.'),
-      el('p', '', 'The code is open source: ', link('Ravok on GitHub', GAME_PAGE), '. More by ', link(MAKER, MAKER_PAGE), '.')),
+      el('h2', 'card-title', BRAND),
+      el('p', '', 'STRIKE 3D is a free browser shooter built on Ravok by mshaheerz, with an Arabic interface and a new Beirut map. First and third person, bots, vehicles and more.'),
+      el('p', '', 'Built on ', link('Ravok on GitHub', GAME_PAGE), ' by ', link(MAKER, MAKER_PAGE), ' (code: Apache 2.0, models: CC BY 4.0).')),
     el('section', 'card',
       el('h2', 'card-title', 'Credits'),
       el('dl', '', ...CREDITS.map(([what, ...who]) => el('div', '', el('dt', '', what), el('dd', '', ...who)))),
