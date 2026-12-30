@@ -126,6 +126,23 @@ async function main() {
   const connection = new RoomClient()
   const mapMenu = new MapMenu(audio, connection)
   preloadDuringMenu(mapMenu, scene)
+
+  // The menu's handle (the loadout roster, its coins and the 3D preview) is live
+  // before a match starts, so the console and the smoke test can read it there;
+  // the rest of the game handle is added below once the match has loaded.
+  const rosterApi = {
+    snapshot: () => profileSnapshot(),
+    select: (id: string) => selectRoster(id as RosterId),
+    unlock: (id: string) => unlockWithCoins(id as RosterId),
+    grantCoins: (amount: number) => addCoins(amount),
+    kill: (headshot = false) => recordKill(headshot),
+    reset: () => resetProfile(),
+    teams: () => getMatchTeams(),
+    teamLabel: (team: string) => teamLabel(team),
+    applyLook: () => rerosterGameCharacter(loadStoredRoster()),
+  }
+  const gameHandle: Record<string, unknown> = { mapMenu, roster: rosterApi }
+  Object.assign(window, { __game: gameHandle })
   let currentMapId = 'shootRange'
   const loadMap = createMapLoader(scene, physics, loading, (id) => {
     currentMapId = id
@@ -1043,23 +1060,11 @@ async function main() {
   }
   requestAnimationFrame(frame)
 
-  // Handle for the browser console and the automated smoke test (dev and production builds).
-  Object.assign(window, {
-    __game: {
-      player, character, cam, input, logic, weapons, scene, physics, getMatch, getSquad, getOnline, spectator, connection, mapMenu, damage, audio, soft, explosions, throwing, thrown, smoke, hitFx, hud, bagScreen, gunScreen, openBag, garage, weather, debugMenu, getNav: () => nav,
-      // The Arab roster, coins and teams, for the smoke test and the console.
-      roster: {
-        snapshot: () => profileSnapshot(),
-        select: (id: string) => selectRoster(id as RosterId),
-        unlock: (id: string) => unlockWithCoins(id as RosterId),
-        grantCoins: (amount: number) => addCoins(amount),
-        kill: (headshot = false) => recordKill(headshot),
-        reset: () => resetProfile(),
-        teams: () => getMatchTeams(),
-        teamLabel: (team: string) => teamLabel(team),
-        applyLook: () => rerosterGameCharacter(loadStoredRoster()),
-      },
-    },
+  // The rest of the handle for the browser console and the automated smoke test (dev and production builds).
+  Object.assign(gameHandle, {
+    player, character, cam, input, logic, weapons, scene, physics, getMatch, getSquad, getOnline, spectator, connection, mapMenu, damage, audio, soft, explosions, throwing, thrown, smoke, hitFx, hud, bagScreen, gunScreen, openBag, garage, weather, debugMenu, getNav: () => nav,
+    // The Arab roster, coins and teams, for the smoke test and the console.
+    roster: rosterApi,
   })
 }
 
