@@ -1,0 +1,86 @@
+{
+  "when": "2026-12-30T04:56:05.805Z",
+  "ok": true,
+  "tests": {
+    "cs_dust2_load": {
+      "ok": true,
+      "mode": "tdm",
+      "round": 1,
+      "phase": "countdown",
+      "money": 800,
+      "side": "T",
+      "botsTotal": 2,
+      "markers": [
+        "cs-site-A",
+        "cs-site-letter-A",
+        "cs-site-B",
+        "cs-site-letter-B"
+      ],
+      "hud": true
+    },
+    "cs_buy": {
+      "ok": true,
+      "m4": false,
+      "deagle": true,
+      "awp": false,
+      "money": 100,
+      "loadout": {
+        "primary": null,
+        "secondary": "deagle"
+      },
+      "current": "deagle",
+      "ownedDeagle": true
+    },
+    "cs_round_elim": {
+      "ok": true,
+      "scoreT": 1,
+      "scoreCT": 0,
+      "money": 3350,
+      "side": "T",
+      "round": 2
+    },
+    "cs_plant": {
+      "ok": true,
+      "standing": {
+        "site": "A",
+        "canPlant": true,
+        "prompt": "Hold E to plant at A"
+      },
+      "planted": true,
+      "bomb": {
+        "planted": true,
+        "site": "A",
+        "timer": 39.783333333333346,
+        "defuse": 0,
+        "defusing": false
+      },
+      "money": 3650
+    },
+    "cs_dust2_errors": {
+      "ok": true,
+      "errors": []
+    },
+    "cs_mirage_load": {
+      "ok": true,
+      "mode": "tdm",
+      "side": "T",
+      "money": 800,
+      "botsTotal": 1,
+      "markers": [
+        "cs-site-A",
+        "cs-site-letter-A",
+        "cs-site-B",
+        "cs-site-letter-B"
+      ]
+    },
+    "cs_mirage_errors": {
+      "ok": true,
+      "errors": []
+    }
+  },
+  "shots": [
+    "13_cs_dust2.jpg",
+    "14_cs_dust2_planted.jpg",
+    "15_cs_mirage.jpg"
+  ]
+}
