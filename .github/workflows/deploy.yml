@@ -27,6 +27,9 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Build the Beirut map layout (checks overlaps + spawns)
+        run: node scripts/generate-beirut.cjs
+
       - name: Type-check and build (static game-sites build: no studio, no online server needed)
         run: npm run build:game-sites
 
@@ -53,14 +56,14 @@ jobs:
         with:
           path: dist-game-sites
 
-      - name: Commit report, screenshots and preview
+      - name: Commit report, screenshots, previews and the generated layout
         if: always()
         continue-on-error: true
         run: |
           git config user.name "pally-build"
           git config user.email "actions@users.noreply.github.com"
           for i in 1 2 3; do
-            git add smoke_report.json tests_shots public/assets/maps/previews || true
+            git add smoke_report.json tests_shots public/assets/maps/previews public/assets/maps/beirut.layout.json || true
             git diff --cached --quiet || git commit -m "strike: smoke report + screenshots + previews [skip ci]"
             if git pull --rebase -X theirs origin main; then
               git push origin main && break
