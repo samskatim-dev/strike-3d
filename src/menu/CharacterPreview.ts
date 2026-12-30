@@ -19,6 +19,7 @@ import { HandGrip } from '../character/HandGrip'
 import { findBoneByAnySuffix } from '../character/rigHelpers'
 import { WEAPONS, type WeaponId } from '../weapon/WeaponData'
 import { createWeaponModel, mountWeapon } from '../weapon/weaponModel'
+import { applySkin, normalizeSkinId, type SkinId } from '../character/skins'
 
 /** Resting angle of the soldier, turned a little toward the menu. */
 const REST_ANGLE = -0.45
@@ -59,6 +60,8 @@ export class CharacterPreview {
   /** Guards against a stale async load swapping in after a newer selection. */
   private loadToken = 0
   private currentId: string | null = null
+  /** Outfit on the soldier on show. */
+  private skinId: SkinId = 'default'
 
   private running = false
   private rafId = 0
@@ -106,6 +109,14 @@ export class CharacterPreview {
     this.camera.updateProjectionMatrix()
   }
 
+  /** Change the outfit of the soldier on show (the same materials the game uses). */
+  setSkin(skin: SkinId) {
+    const next = normalizeSkinId(skin)
+    if (next === this.skinId) return
+    this.skinId = next
+    if (this.current) applySkin(this.current, next)
+  }
+
   /** Swap to a different character. Debounced via a load token; no-op if same. */
   setCharacter(id: string) {
     if (id === this.currentId && this.current) return
@@ -143,6 +154,7 @@ export class CharacterPreview {
     this.mixer = null
 
     const model = cloneSkeleton(assets.baseRoot)
+    applySkin(model, this.skinId)
     // Sit the feet on the turntable origin so all rigs share a ground plane.
     model.position.y = -bottomOf(model)
     this.turntable.add(model)

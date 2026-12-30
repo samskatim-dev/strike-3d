@@ -14,6 +14,9 @@ import { HAS_ONLINE } from './net/hasOnline'
 import type { RoomClient } from './net/RoomClient'
 import { mapPicture, MODES } from './menu/modes'
 import { createSettings } from './menu/panels'
+import { loadStoredSkin, normalizeSkinId, reskinGameCharacter, saveStoredSkin, SKINS } from './character/skins'
+import './ui/identity.css'
+import './i18n-ar-extra'
 import { fillScreen } from './ui/phoneScreen'
 import { watchPickedGuns } from './weapon/loadout'
 import {
@@ -52,6 +55,7 @@ const MAX_BOTS = 12
 const CONDITIONS_CHOICES: Array<{ id: ConditionsChoice; name: string }> = [...CONDITIONS, { id: 'random', name: 'Random' }]
 const OPPONENTS = { min: 5, max: 40, step: 5 }
 const MAX_ROUNDS = 9
+const MAX_WAVES = 5
 
 /**
  * The main menu. The selected map fills the background, with the player's
@@ -72,6 +76,7 @@ export class MapMenu {
   private mode: GameMode = 'roam'
   private map: MapMeta = PLAYABLE_MAPS[0]
   private bots = 4
+  private waves = 3
   /** Fewer on a phone, which is slower. */
   private opponents = isTouch ? 10 : 20
   private conditions: ConditionsChoice = 'day'
@@ -141,6 +146,7 @@ export class MapMenu {
   show(screen: 'home' | 'online' | 'room' = 'home'): Promise<MenuSelection> {
     if (document.pointerLockElement) document.exitPointerLock()
     this.root.classList.remove('hidden')
+    this.preview.setSkin(loadStoredSkin())
     this.preview.setCharacter(this.characters.playerId)
     this.goTo(screen)
     return new Promise((resolve) => {
@@ -151,8 +157,6 @@ export class MapMenu {
   isOpen(): boolean {
     return !this.root.classList.contains('hidden')
   }
-
-  // ── Screens ───────────────────────────────────────────────────────────────
 
   private goTo(screen: Screen) {
     const previous = this.screen
@@ -211,10 +215,14 @@ export class MapMenu {
     maker.dataset.nav = ''
     maker.dataset.opens = 'about'
     maker.addEventListener('click', () => this.goTo('about'))
+    const logo = el('img', 'game-logo')
+    logo.src = './assets/logo.svg'
+    logo.alt = ''
     return el(
       'section',
       'menu-screen home-screen',
-      el('h1', 'game-title', BRAND),
+      el('div', 'home-head', logo, el('h1', 'game-title', BRAND)),
+      el('p', 'game-tagline', 'The Arab battlefield'),
       el('nav', 'menu-list', ...PAGES.filter(({ screen }) => screen !== 'about').map(({ screen, name, summary }) => {
         const item = menuItem(name, () => this.goTo(screen), summary)
         item.dataset.opens = screen
@@ -232,6 +240,14 @@ export class MapMenu {
       tdm: [
         this.countStepper('Enemies', MAX_BOTS, () => this.bots, (count) => { this.bots = count }),
         this.countStepper('Rounds to win', MAX_ROUNDS, () => this.rounds, (count) => { this.rounds = count }),
+        guns,
+      ],
+      defend: [
+        this.countStepper('Enemies', MAX_BOTS, () => this.bots, (count) => { this.bots = count }),
+        stepper('Waves', {
+          get: () => String(this.waves),
+          step: (direction) => { this.waves = clamp(this.waves + direction, 1, MAX_WAVES) },
+        }),
         guns,
       ],
       battleground: [
@@ -316,7 +332,19 @@ export class MapMenu {
     const enemies = picker('Enemy soldiers', 'enemy', 'enemyId')
     enemies.addEventListener('focus', () => this.preview.setCharacter(this.characters.enemyId))
     enemies.addEventListener('blur', () => this.preview.setCharacter(this.characters.playerId))
-    return el('section', 'menu-screen loadout-screen', createGunPicker(), el('div', 'options soldier-options', own, enemies))
+    const skin = stepper('Skin', {
+      get: () => SKINS.find(({ id }) => id === loadStoredSkin())?.label ?? '',
+      step: (direction) => {
+        const current = loadStoredSkin()
+        const index = SKINS.findIndex(({ id }) => id === current)
+        const { id } = SKINS[(index + direction + SKINS.length) % SKINS.length]
+        const next = normalizeSkinId(id)
+        saveStoredSkin(next)
+        this.preview.setSkin(next)
+        reskinGameCharacter(next)
+      },
+    })
+    return el('section', 'menu-screen loadout-screen', createGunPicker(), el('div', 'options soldier-options', own, enemies, skin))
   }
 
   private countStepper(label: string, max: number, get: () => number, set: (count: number) => void): HTMLElement {
@@ -340,6 +368,7 @@ export class MapMenu {
   private get session(): SessionConfig {
     const { conditions } = this
     if (this.mode === 'tdm') return { conditions, mode: 'tdm', bots: this.bots, roundsToWin: this.rounds }
+    if (this.mode === 'defend') return { conditions, mode: 'defend', bots: this.bots, waves: this.waves }
     if (this.mode === 'battleground') return { conditions, mode: 'battleground', bots: this.opponents }
     return { conditions, mode: this.mode }
   }

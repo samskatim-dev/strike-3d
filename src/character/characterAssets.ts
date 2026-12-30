@@ -14,6 +14,7 @@ import { lightPlayer } from '../light/playerLight'
 import { noteDownload } from '../setup/downloads'
 import { buildKnifeClips } from './knifeClips'
 import { findBoneByAnySuffix } from './rigHelpers'
+import { applySkin, loadStoredSkin } from './skins'
 
 /**
  * Loaded-once character assets. The skinned base mesh is kept as a TEMPLATE; the
@@ -144,7 +145,12 @@ export function loadCharacterAssets(definition: CharacterDefinition): Promise<Ch
     assets.catch(() => loadedCharacters.delete(definition.id))
     loadedCharacters.set(definition.id, assets)
   }
-  return assets
+  // The stored outfit is put on the template each time it is asked for, so a
+  // new rig always starts in the outfit picked in the menu.
+  return assets.then((loaded) => {
+    applySkin(loaded.baseRoot, loadStoredSkin())
+    return loaded
+  })
 }
 
 async function loadFiles(definition: CharacterDefinition): Promise<CharacterAssets> {
