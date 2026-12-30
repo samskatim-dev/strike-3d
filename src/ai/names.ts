@@ -4,7 +4,7 @@ import { getRosterDef, teamRoster, type RosterId } from '../character/roster'
 export interface BotIdentity {
   id: string
   name: string
-  roster: RosterId
+  roster?: RosterId
 }
 
 let seq = 0

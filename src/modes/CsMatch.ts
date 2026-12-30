@@ -132,13 +132,13 @@ export class CsMatch implements Match {
 
   phase: MatchPhase = 'countdown'
   round = 1
-  private timer = CS_TIMING.freeze
+  private timer: number = CS_TIMING.freeze
   private banner = ''
   private roundClock = 0
   private blueScore = 0
   private redScore = 0
-  private losses = CS_ECON.startLosses
-  private money = CS_ECON.startMoney
+  private losses: number = CS_ECON.startLosses
+  private money: number = CS_ECON.startMoney
 
   private bombPlanted = false
   private bombSite: 'A' | 'B' | null = null
@@ -335,7 +335,7 @@ export class CsMatch implements Match {
     }
   }
 
-  private notice(): NonNullable<TdmState['notice']> {
+  private notice(): TdmState['notice'] {
     const side = this.side
     if (this.phase === 'countdown') {
       const secs = Math.max(1, Math.ceil(this.timer))

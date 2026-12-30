@@ -26,7 +26,8 @@ function stateText(def: RosterDef, coins: number, selected: RosterId): string {
   if (def.unlock.kind === 'coins') {
     return coins >= def.unlock.cost ? `Unlock ${def.unlock.cost} coins` : `Need ${def.unlock.cost} coins`
   }
-  return `Achievement: ${def.unlock.need} kills`
+  if (def.unlock.kind === 'achievement') return `Achievement: ${def.unlock.need} kills`
+  return 'Unlocked'
 }
 
 export function createRosterPicker(options: RosterPickerOptions): RosterPicker {
