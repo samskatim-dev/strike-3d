@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-30T05:32:06.374Z",
-  "ok": false,
+  "when": "2026-12-30T05:44:48.239Z",
+  "ok": true,
   "tests": {
     "roster_cards": {
       "ok": true,
@@ -73,15 +73,85 @@
       "coins": "0",
       "detail": "خالد الشامي 🇸🇾 سوريا · دمشق مقاتل من حارات دمشق: شماغ أحمر وجاكيت زيتوني وخفيف الحركة. الميزةLight feet: الجري أسرع ٥٪."
     },
-    "roster_loadout": {
-      "ok": false,
-      "error": "TypeError: Cannot read properties of undefined (reading 'roster')\n    at evaluate (evaluate at file:///home/runner/work/strike-3d/strike-3d/tools/smoke-roster.mjs:128:16, <anonymous>:0:21)\n    at #evaluate (file:///home/runner/work/strike-3d/strike-3d/node_modules/puppeteer-core/lib/esm/puppeteer/cdp/ExecutionContext.js:388:19)\n    at async ExecutionContext.evaluate (file:///home/runner/work/strike-3d/strike-3d/node_modules/puppeteer-core/lib/esm/puppeteer/cdp/ExecutionContext.js:275:16)\n    at async IsolatedWorld.evaluate (file:///home/runner/work/strike-3d/strike-3d/node_modules/puppeteer-core/lib/esm/puppeteer/cdp/IsolatedWorld.js:97:16)\n    at async CdpFrame.evaluate (file:///home/runner/work/strike-3d/strike-3d/node_modules/puppeteer-core/lib/esm/puppeteer/api/Frame.js:345:20)\n    at async CdpPage.evaluate (file:///home/runner/work/strike-3d/strike-3d/node_modules/puppeteer-core/lib/esm/puppeteer/api/Page.js:808:20)\n    at async file:///home/runner/work/strike-3d/strike-3d/tools/smoke-roster.mjs:128:5"
+    "roster_coins": {
+      "ok": true,
+      "stayedLocked": true,
+      "boughtOk": true,
+      "shortOk": true,
+      "boughtMoroccan": true,
+      "coins": 0
+    },
+    "roster_achievement": {
+      "ok": true,
+      "before": false,
+      "kills": 10,
+      "coins": 150,
+      "unlocked": [
+        "saudi",
+        "moroccan",
+        "egyptian"
+      ],
+      "egyptian": {
+        "id": "egyptian",
+        "text": "🇪🇬 عمرو الصعيدي مصر جسد حديد مختار",
+        "name": "عمرو الصعيدي",
+        "country": "مصر",
+        "perk": "جسد حديد",
+        "state": "مختار",
+        "selected": true,
+        "locked": false,
+        "achievement": true
+      }
+    },
+    "roster_look_syrian": {
+      "ok": true,
+      "headCloths": 1,
+      "clothMeshes": 3,
+      "cloak": false,
+      "selected": "syrian",
+      "detail": "خالد الشامي 🇸🇾 سوريا · دمشق مقاتل من حارات دمشق: شماغ أحمر وجاكيت زيتوني وخفيف الحركة. الميزةLight feet: الجري أسرع ٥٪."
+    },
+    "roster_look_lebanese": {
+      "ok": true,
+      "headCloths": 1,
+      "clothMeshes": 3,
+      "cloak": false,
+      "selected": "lebanese",
+      "detail": "جاد البيروتي 🇱🇧 لبنان · بيروت من بيروت: جاكيت أخضر أرز وكوفية بيضا-خضرا وثابت عالزناد. الميزةSteady hand: الارتداد أقل ١٥٪."
+    },
+    "roster_look_saudi": {
+      "ok": true,
+      "headCloths": 1,
+      "clothMeshes": 6,
+      "cloak": true,
+      "selected": "saudi",
+      "detail": "فهد النجدي 🇸🇦 السعودية · الرياض مقاتل نجدي بثوب أبيض وغترة بيضا بعقال أسود وبشت أسود. الميزةFalcon eye: انتشار التصويب أضيق ١٥٪."
+    },
+    "roster_look_egyptian": {
+      "ok": true,
+      "headCloths": 1,
+      "clothMeshes": 4,
+      "cloak": false,
+      "selected": "egyptian",
+      "detail": "عمرو الصعيدي 🇪🇬 مصر · القاهرة صعيدي بجلابية عسلية وطربوش أحمر، جسمه يتحمّل الضرب. الميزةIron body: صحة أكثر بـ ١٥."
+    },
+    "roster_look_moroccan": {
+      "ok": true,
+      "headCloths": 1,
+      "clothMeshes": 3,
+      "cloak": false,
+      "selected": "moroccan",
+      "detail": "يوسف المراكشي 🇲🇦 المغرب · مراكش من مراكش: جلابة زرقا بقبّعة، سريع بإعادة التلقيم. الميزةQuick hands: إعادة التلقيم أسرع ١٥٪."
+    },
+    "roster_no_errors": {
+      "ok": true,
+      "errors": []
     },
     "roster_match": {
-      "ok": false,
-      "roster": "syrian",
-      "maxHp": 100,
-      "hp": 100,
+      "ok": true,
+      "roster": "egyptian",
+      "maxHp": 115,
+      "hp": 115,
       "teams": {
         "blue": "lebanese",
         "red": "syrian"
@@ -91,7 +161,7 @@
         "red": "Team Syria"
       },
       "headCloths": 1,
-      "clothMeshes": 3,
+      "clothMeshes": 4,
       "bots": [
         {
           "name": "Omar Al-Dimashqi",
@@ -125,6 +195,12 @@
     }
   },
   "shots": [
+    "16_roster_syrian.jpg",
+    "16_roster_lebanese.jpg",
+    "16_roster_saudi.jpg",
+    "16_roster_egyptian.jpg",
+    "16_roster_moroccan.jpg",
+    "16_roster_loadout.jpg",
     "17_roster_match.jpg"
   ]
 }
