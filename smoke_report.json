@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-30T03:37:06.438Z",
+  "when": "2026-12-30T03:59:01.211Z",
   "ok": true,
   "tests": {
     "menu_ar": {
@@ -16,7 +16,12 @@
         "beirut",
         "pine-valley",
         "scrap-yard",
-        "training-ground"
+        "training-ground",
+        "damascus",
+        "amman",
+        "cairo",
+        "riyadh",
+        "casablanca"
       ]
     },
     "play_screen": {
@@ -32,7 +37,7 @@
       "cam": "FPP",
       "pos": {
         "x": -13.05,
-        "y": 1.86,
+        "y": 1.78,
         "z": 18.45
       },
       "ammo": 30,
@@ -45,7 +50,7 @@
     },
     "walk": {
       "ok": true,
-      "distance": 0.1
+      "distance": 0.4
     },
     "fire": {
       "ok": true,
@@ -66,7 +71,7 @@
     },
     "beirut_preview": {
       "ok": true,
-      "bytes": 89132
+      "bytes": 93256
     },
     "phone_menu": {
       "ok": true,
