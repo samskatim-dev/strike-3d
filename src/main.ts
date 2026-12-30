@@ -82,6 +82,8 @@ import { Garage } from './vehicle/Garage'
 import type { Vehicle } from './vehicle/Vehicle'
 import { DEFAULT_CONDITIONS, pickConditions } from './weather/conditions'
 import { Weather } from './weather/Weather'
+import { initI18n } from './i18n'
+import './ui/arabic.css'
 
 const FIXED_DT = 1 / 60
 /** How far (m) a bullet that missed the player still moves cloth. */
@@ -93,6 +95,7 @@ const _fallenTmp = new Vector3()
 const _hitTmp = new Vector3()
 
 async function main() {
+  initI18n()
   setUpPhoneScreen()
   useLightPictures()
   countDownloads()
@@ -694,7 +697,7 @@ async function main() {
     soft.reset()
   }
 
-  // ── Menus ─────────────────────────────────────────────────────────────────
+  // ── Menus ────────────────────────────────────────────────────────────────
 
   const startPrompt = document.getElementById('start-prompt')!
   const pauseMenu = new PauseMenu(audio, {
@@ -976,10 +979,8 @@ async function main() {
   }
   requestAnimationFrame(frame)
 
-  // Dev-only handle for the browser console and automated checks.
-  if (import.meta.env.DEV) {
-    Object.assign(window, { __game: { player, character, cam, input, logic, weapons, scene, physics, getMatch, getSquad, getOnline, spectator, connection, mapMenu, damage, audio, soft, explosions, throwing, thrown, smoke, hitFx, hud, bagScreen, gunScreen, openBag, garage, weather, debugMenu, getNav: () => nav } })
-  }
+  // Handle for the browser console and the automated smoke test (dev and production builds).
+  Object.assign(window, { __game: { player, character, cam, input, logic, weapons, scene, physics, getMatch, getSquad, getOnline, spectator, connection, mapMenu, damage, audio, soft, explosions, throwing, thrown, smoke, hitFx, hud, bagScreen, gunScreen, openBag, garage, weather, debugMenu, getNav: () => nav } })
 }
 
 main().catch((e) => {
